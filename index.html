@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Input File Program - Si Keu Polres Bondowoso</title>
+  <title>WEDANG - Wadah Evaluasi Data Anggaran, Norma &amp; Giat</title>
   <meta name="theme-color" content="#0a1654">
   <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1raeQuqtQRuJG8UZLSGSE-ZrDXjrBc_ur">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,10 +32,9 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">FILE PROGRAM</h1>
-              <span id="badgeAdmin" class="hidden px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">ADMIN</span>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">WEDANG</h1>
             </div>
-            <p class="text-[11px] text-blue-200 font-medium">Seksi Keuangan Polres Bondowoso</p>
+            <p class="text-[11px] text-blue-200 font-medium">Wadah Evaluasi Data Anggaran, Norma &amp; Giat</p>
           </div>
         </div>
         <a href="https://keripiktapebwo.my.id" class="sm:hidden px-2.5 py-1.5 rounded-lg bg-[#12247a] border border-[#2440b8] text-[11px] font-semibold text-blue-100">
@@ -55,10 +54,6 @@
             <option value="2027" class="bg-[#0a1654]">TA 2027</option>
           </select>
         </div>
-        <button id="btnAuth" onclick="toggleAuth()" class="px-3 py-1.5 rounded-lg bg-[#1d3cb8] hover:bg-blue-600 border border-blue-400/30 text-xs font-bold flex items-center gap-1.5 transition">
-          <i id="iconAuth" class="fa-solid fa-lock"></i>
-          <span id="lblAuth">Login Admin</span>
-        </button>
       </div>
     </div>
     <div class="h-[2.5px] w-full bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600"></div>
@@ -78,7 +73,7 @@
           <p class="text-[10px] font-bold uppercase text-slate-500">Total Dokumen</p>
           <p id="statTotal" class="font-mono-code text-lg font-extrabold text-[#0a1654]">0</p>
         </div>
-        <button id="btnTambah" onclick="bukaModalUpload()" class="hidden px-4 py-2.5 bg-[#1834ad] hover:bg-[#1e40cf] text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-2 transition">
+        <button id="btnTambah" onclick="bukaModalUpload()" class="px-4 py-2.5 bg-[#1834ad] hover:bg-[#1e40cf] text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-2 transition">
           <i class="fa-solid fa-cloud-arrow-up"></i> Upload PDF
         </button>
       </div>
@@ -109,13 +104,12 @@
 
       <!-- TABEL -->
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs border-collapse min-w-[760px]">
+        <table class="w-full text-left text-xs border-collapse min-w-[680px]">
           <thead>
             <tr class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
               <th class="py-3 px-4 w-12 text-center">No</th>
               <th class="py-3 px-4">Judul Program &amp; File</th>
               <th class="py-3 px-4 w-32">Kategori</th>
-              <th class="py-3 px-4 w-36">Satker</th>
               <th class="py-3 px-4 w-32">Tanggal</th>
               <th class="py-3 px-4 w-28 text-center">Ukuran</th>
               <th class="py-3 px-4 w-36 text-center">Aksi</th>
@@ -123,7 +117,7 @@
           </thead>
           <tbody id="tbodyData" class="divide-y divide-slate-100">
             <tr>
-              <td colspan="7" class="py-10 text-center text-slate-400">
+              <td colspan="6" class="py-10 text-center text-slate-400">
                 <i class="fa-solid fa-circle-notch fa-spin text-xl text-blue-600 mb-2"></i>
                 <p>Memuat data...</p>
               </td>
@@ -140,22 +134,6 @@
       <p>&copy; 2026 <span class="text-white font-semibold">Sikeu Polres Bondowoso</span> &bull; Gemi Artha Prasaja Nagara Jaya</p>
     </div>
   </footer>
-
-  <!-- MODAL LOGIN ADMIN -->
-  <div id="modalAuth" onclick="if(event.target===this) tutupModalAuth()" class="fixed inset-0 bg-[#060d36]/75 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#0a1654] border border-[#1b3296] text-white rounded-2xl max-w-sm w-full overflow-hidden shadow-xl">
-      <div class="bg-amber-500 py-3.5 px-5 flex justify-between items-center text-amber-950">
-        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-lock"></i> Verifikasi Kode Admin</h3>
-        <button onclick="tutupModalAuth()" class="hover:opacity-75"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <div class="p-5 space-y-4">
-        <p class="text-xs text-blue-100 leading-relaxed">Masukkan kode otorisasi admin untuk mengunggah atau menghapus file program.</p>
-        <input id="inpKodeAdmin" type="password" placeholder="Kode Otorisasi Admin" onkeyup="if(event.key==='Enter') loginAdmin()" class="font-mono-code w-full bg-[#060d36] border border-[#2440b8] focus:border-amber-400 rounded-lg py-2.5 px-4 text-sm text-white text-center outline-none">
-        <p id="errAuth" class="hidden text-xs text-red-200 bg-red-950/70 border border-red-500/40 rounded-lg p-2.5 text-center"></p>
-        <button id="btnSubmitAuth" onclick="loginAdmin()" class="w-full py-2.5 bg-[#1d3cb8] hover:bg-blue-600 rounded-lg text-xs font-bold uppercase tracking-wider">Masuk Mode Admin</button>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL UPLOAD PDF -->
   <div id="modalUpload" onclick="if(event.target===this) tutupModalUpload()" class="fixed inset-0 bg-[#060d36]/70 z-50 hidden flex items-center justify-center p-4">
@@ -232,10 +210,8 @@
   <script>
     const SUPABASE_URL = 'https://grlwmggqyqhmfmqplaoc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_36iGZTE1HTEgvteBaGlj8A_1lfJvLA9';
-    const ADMIN_EMAIL  = 'ahmada.fahrezi01@gmail.com';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let sessionToken = null;
     let allRows = [];
 
     function esc(s) {
@@ -258,61 +234,6 @@
       el.textContent = msg;
       document.getElementById('toastContainer').appendChild(el);
       setTimeout(() => el.remove(), 4000);
-    }
-
-    function updateAuthUI() {
-      const logged = !!sessionToken;
-      document.getElementById('badgeAdmin').classList.toggle('hidden', !logged);
-      document.getElementById('btnTambah').classList.toggle('hidden', !logged);
-      document.getElementById('lblAuth').textContent = logged ? 'Keluar Admin' : 'Login Admin';
-      document.getElementById('iconAuth').className = logged ? 'fa-solid fa-right-from-bracket' : 'fa-solid fa-lock';
-      renderTabel();
-    }
-
-    async function cekSesi() {
-      const { data: { session } } = await db.auth.getSession();
-      sessionToken = session ? session.access_token : null;
-      updateAuthUI();
-    }
-
-    async function toggleAuth() {
-      if (sessionToken) {
-        await db.auth.signOut();
-        sessionToken = null;
-        updateAuthUI();
-        showToast('Keluar dari Mode Admin.');
-      } else {
-        document.getElementById('errAuth').classList.add('hidden');
-        document.getElementById('inpKodeAdmin').value = '';
-        document.getElementById('modalAuth').classList.remove('hidden');
-        setTimeout(() => document.getElementById('inpKodeAdmin').focus(), 80);
-      }
-    }
-
-    function tutupModalAuth() {
-      document.getElementById('modalAuth').classList.add('hidden');
-    }
-
-    async function loginAdmin() {
-      const password = document.getElementById('inpKodeAdmin').value.trim();
-      const err = document.getElementById('errAuth');
-      const btn = document.getElementById('btnSubmitAuth');
-      if (!password) return;
-      btn.disabled = true;
-      btn.textContent = 'Memverifikasi...';
-      err.classList.add('hidden');
-      const { data, error } = await db.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
-      btn.disabled = false;
-      btn.textContent = 'Masuk Mode Admin';
-      if (error) {
-        err.textContent = 'Kode otorisasi salah.';
-        err.classList.remove('hidden');
-        return;
-      }
-      sessionToken = data.session.access_token;
-      tutupModalAuth();
-      updateAuthUI();
-      showToast('Berhasil masuk sebagai Admin.', 'success');
     }
 
     async function muatData() {
@@ -348,7 +269,7 @@
       document.getElementById('statTotal').textContent = filtered.length;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">Belum ada dokumen file program.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada dokumen file program.</td></tr>`;
         return;
       }
 
@@ -366,17 +287,12 @@
           <td class="py-3 px-4">
             <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">${esc(r.kategori)}</span>
           </td>
-          <td class="py-3 px-4 text-slate-700 font-medium">${esc(r.satker)}</td>
           <td class="py-3 px-4 text-slate-600 font-mono-code text-[11px]">${esc(r.tanggal_dokumen || '-')}</td>
           <td class="py-3 px-4 text-center text-slate-600 font-mono-code text-[11px]">${formatBytes(r.ukuran_file)}</td>
           <td class="py-3 px-4 text-center whitespace-nowrap">
             <a href="${esc(r.drive_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
               <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Buka
             </a>
-            ${sessionToken ? `
-              <button onclick="hapusData(${r.id}, '${esc(r.drive_file_id)}')" title="Hapus" class="ml-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[11px]">
-                <i class="fa-solid fa-trash"></i>
-              </button>` : ''}
           </td>
         </tr>
       `).join('');
@@ -403,7 +319,6 @@
 
     async function prosesUpload(e) {
       e.preventDefault();
-      if (!sessionToken) return showToast('Silakan login Admin terlebih dahulu.', 'error');
 
       const file = document.getElementById('fFile').files[0];
       if (!file) return;
@@ -417,8 +332,7 @@
         const initRes = await fetch('/api/init-upload', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${sessionToken}`
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({
             fileName: file.name,
@@ -458,8 +372,7 @@
         const finRes = await fetch('/api/finalize-upload', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${sessionToken}`
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({ fileId: driveFile.id })
         });
@@ -493,27 +406,6 @@
       }
     }
 
-    async function hapusData(id, driveFileId) {
-      if (!confirm('Hapus dokumen ini dari daftar dan Google Drive?')) return;
-      try {
-        await fetch('/api/delete-file', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${sessionToken}`
-          },
-          body: JSON.stringify({ fileId: driveFileId })
-        });
-        const { error } = await db.from('file_program').delete().eq('id', id);
-        if (error) throw error;
-        showToast('Dokumen berhasil dihapus.', 'success');
-        muatData();
-      } catch (err) {
-        showToast('Gagal menghapus: ' + err.message, 'error');
-      }
-    }
-
-    cekSesi();
     muatData();
   </script>
 </body>
