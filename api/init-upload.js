@@ -1,17 +1,6 @@
 const SUPABASE_URL = 'https://grlwmggqyqhmfmqplaoc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_36iGZTE1HTEgvteBaGlj8A_1lfJvLA9';
 
-async function verifyAdmin(authHeader) {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: {
-      Authorization: authHeader,
-      apikey: SUPABASE_KEY
-    }
-  });
-  return res.ok;
-}
-
 async function getGoogleAccessToken() {
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
@@ -36,11 +25,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    const isAdmin = await verifyAdmin(req.headers.authorization);
-    if (!isAdmin) {
-      return res.status(401).json({ error: 'Akses ditolak. Silakan login Admin terlebih dahulu.' });
-    }
-
     const { fileName, mimeType, fileSize } = req.body || {};
     if (!fileName) {
       return res.status(400).json({ error: 'Nama file wajib dikirim.' });
