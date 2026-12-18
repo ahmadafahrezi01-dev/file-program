@@ -28,36 +28,50 @@ async function listChildren(accessToken, parentId) {
   return data.files || [];
 }
 
+async function findOrCreateFolder(accessToken, parentId, existing, name) {
+  const found = existing.find(
+    (f) => f.mimeType === 'application/vnd.google-apps.folder' && f.name.toUpperCase() === name.toUpperCase()
+  );
+  if (found) return found;
+
+  const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      name,
+      mimeType: 'application/vnd.google-apps.folder',
+      parents: [parentId]
+    })
+  });
+  const created = await createRes.json();
+  if (!createRes.ok) throw new Error(created.error?.message || `Gagal membuat folder ${name}`);
+  return created;
+}
+
 async function ensureRootFolders(accessToken, rootId) {
   const existing = await listChildren(accessToken, rootId);
-  const targets = ['DIPA', 'TAGIHAN'];
+  const targets = ['Program 1', 'Program 2', 'Program 3', 'Program 4', 'Admin'];
   const result = {};
+  const protectedIds = [];
 
   for (const name of targets) {
-    const found = existing.find(
-      (f) => f.mimeType === 'application/vnd.google-apps.folder' && f.name.toUpperCase() === name
-    );
-    if (found) {
-      result[name] = found;
-    } else {
-      const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          name,
-          mimeType: 'application/vnd.google-apps.folder',
-          parents: [rootId]
-        })
-      });
-      const created = await createRes.json();
-      if (!createRes.ok) throw new Error(created.error?.message || `Gagal membuat folder ${name}`);
-      result[name] = created;
-    }
+    const folder = await findOrCreateFolder(accessToken, rootId, existing, name);
+    result[name] = folder;
+    protectedIds.push(folder.id);
   }
-  return result;
+
+  // Pastikan subfolder DIPA dan Tagihan ada di dalam folder Admin
+  const adminFolder = result['Admin'];
+  const adminExisting = await listChildren(accessToken, adminFolder.id);
+  for (const subName of ['DIPA', 'Tagihan']) {
+    const subFolder = await findOrCreateFolder(accessToken, adminFolder.id, adminExisting, subName);
+    protectedIds.push(subFolder.id);
+  }
+
+  return { roots: result, protectedIds };
 }
 
 export default async function handler(req, res) {
@@ -71,8 +85,8 @@ export default async function handler(req, res) {
     const { folderId, mode } = req.query;
 
     if (mode === 'roots') {
-      const roots = await ensureRootFolders(accessToken, rootId);
-      return res.status(200).json({ roots });
+      const { roots, protectedIds } = await ensureRootFolders(accessToken, rootId);
+      return res.status(200).json({ roots, protectedIds });
     }
 
     const targetId = folderId || rootId;
