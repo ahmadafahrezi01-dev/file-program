@@ -253,6 +253,7 @@
   <script>
     const FOLDER_MIME = 'application/vnd.google-apps.folder';
     let rootFolders = []; // [{id, name}]
+    let protectedIds = new Set();
     let folderMeta = {};  // id -> {id, name, parentId, childrenLoaded, subfolders: []}
     let expandedIds = new Set();
     let currentFolderId = null;
@@ -262,7 +263,7 @@
     let sidebarOpen = window.innerWidth >= 768;
 
     function isRootFolder(id) {
-      return rootFolders.some(r => r.id === id);
+      return protectedIds.has(id) || rootFolders.some(r => r.id === id);
     }
 
     function esc(s) {
@@ -328,7 +329,9 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal memuat folder utama.');
 
-        rootFolders = [data.roots.DIPA, data.roots.TAGIHAN].filter(Boolean);
+        const rootOrder = ['Program 1', 'Program 2', 'Program 3', 'Program 4', 'Admin'];
+        rootFolders = rootOrder.map(name => data.roots[name]).filter(Boolean);
+        protectedIds = new Set(data.protectedIds || rootFolders.map(f => f.id));
         rootFolders.forEach(f => {
           folderMeta[f.id] = { id: f.id, name: f.name, parentId: null, childrenLoaded: false, subfolders: [] };
           expandedIds.add(f.id);
@@ -606,7 +609,7 @@
 
     async function hapusItem(id) {
       if (isRootFolder(id)) {
-        return showToast('Folder utama DIPA & TAGIHAN tidak boleh dihapus.', 'error');
+        return showToast('Folder utama Program 1–4, Admin, DIPA & Tagihan tidak boleh dihapus.', 'error');
       }
       const item = currentItems.find(x => x.id === id);
       if (!item) return;
