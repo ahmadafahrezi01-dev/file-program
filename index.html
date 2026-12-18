@@ -1,218 +1,265 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WEDANG - Wadah Evaluasi Data Anggaran, Norma &amp; Giat</title>
+  <title>WEDANG — Si Keu Polres Bondowoso</title>
   <meta name="theme-color" content="#0a1654">
   <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1raeQuqtQRuJG8UZLSGSE-ZrDXjrBc_ur">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body { font-family: 'Inter', sans-serif; background-color: #eef1f5; }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .tree-item:hover { background-color: #e8ecf4; }
+    .tree-item.active { background-color: #dbe4f8; color: #0a1654; font-weight: 700; border-right: 3px solid #d97706; }
+    .row-selected { background-color: #dbeafe !important; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-800 antialiased h-screen flex flex-col overflow-hidden">
 
   <!-- TOAST -->
-  <div id="toastContainer" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-14 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- HEADER -->
-  <header class="bg-[#0a1654] text-white sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
-      <div class="flex items-center justify-between w-full sm:w-auto gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-[#071040] border border-[#2440b8] p-1 flex items-center justify-center shrink-0">
-            <img src="https://lh3.googleusercontent.com/d/1raeQuqtQRuJG8UZLSGSE-ZrDXjrBc_ur" alt="Logo Si Keu" class="w-full h-full object-contain">
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">WEDANG</h1>
-            </div>
-            <p class="text-[11px] text-blue-200 font-medium">Wadah Evaluasi Data Anggaran, Norma &amp; Giat</p>
-          </div>
-        </div>
-        <a href="https://portal-sikeu.vercel.app" class="sm:hidden px-2.5 py-1.5 rounded-lg bg-[#12247a] border border-[#2440b8] text-[11px] font-semibold text-blue-100">
-          <i class="fa-solid fa-house"></i> Portal
-        </a>
-      </div>
-
-      <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-        <a href="https://portal-sikeu.vercel.app" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#12247a] hover:bg-[#1a33a6] border border-[#2440b8] text-xs font-semibold text-blue-100 transition">
-          <i class="fa-solid fa-arrow-left text-[10px]"></i> Portal Utama
-        </a>
-        <div class="flex items-center gap-1.5 bg-[#071040] border border-[#2440b8] px-2.5 py-1.5 rounded-lg">
-          <i class="fa-regular fa-calendar-days text-amber-400 text-xs"></i>
-          <select id="filterTahun" onchange="muatData()" class="font-mono-code bg-transparent text-white text-xs font-bold outline-none cursor-pointer">
-            <option value="2025" class="bg-[#0a1654]">TA 2025</option>
-            <option value="2026" selected class="bg-[#0a1654]">TA 2026</option>
-            <option value="2027" class="bg-[#0a1654]">TA 2027</option>
-          </select>
+  <!-- TOPBAR (Gaya SAKTI, Warna Navy KERIPIK TAPE) -->
+  <header class="bg-[#0a1654] text-white h-12 shrink-0 flex items-center justify-between px-3 sm:px-4 border-b-2 border-amber-500 z-30">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <img src="https://lh3.googleusercontent.com/d/1raeQuqtQRuJG8UZLSGSE-ZrDXjrBc_ur" alt="Logo" class="w-6 h-6 object-contain">
+        <div class="leading-none">
+          <span class="text-sm font-extrabold tracking-wide block">WEDANG</span>
+          <span class="text-[9px] text-amber-300 font-medium hidden sm:block">Wadah Evaluasi Data Anggaran, Norma &amp; Giat</span>
         </div>
       </div>
+      <button onclick="toggleSidebar()" title="Tutup/Buka Sidebar"
+        class="w-7 h-7 rounded bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white text-xs ml-1 sm:ml-4 transition">
+        <i id="iconToggleSidebar" class="fa-solid fa-chevron-left"></i>
+      </button>
     </div>
-    <div class="h-[2.5px] w-full bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600"></div>
+
+    <div class="hidden md:flex flex-col items-center leading-tight">
+      <span id="liveClock" class="font-mono-code text-[11px] font-semibold text-blue-100"></span>
+      <span class="text-[10px] font-bold tracking-wider text-amber-300">SI KEU POLRES BONDOWOSO</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="https://keripiktapebwo.my.id"
+         class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#12247a] hover:bg-[#1b3296] border border-[#2440b8] text-[11px] font-semibold text-white transition">
+        <i class="fa-solid fa-house text-[10px]"></i>
+        <span class="hidden sm:inline">Portal Utama</span>
+      </a>
+    </div>
   </header>
 
-  <!-- MAIN -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-    <!-- RINGKASAN & TOMBOL UPLOAD -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-      <div>
-        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-0.5">Arsip Digital</p>
-        <h2 class="text-lg font-extrabold text-slate-800">Daftar Dokumen File Program</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Seluruh file PDF tersimpan rapi di Google Drive Seksi Keuangan.</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <div class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-center">
-          <p class="text-[10px] font-bold uppercase text-slate-500">Total Dokumen</p>
-          <p id="statTotal" class="font-mono-code text-lg font-extrabold text-[#0a1654]">0</p>
-        </div>
-        <button id="btnTambah" onclick="bukaModalUpload()" class="px-4 py-2.5 bg-[#1834ad] hover:bg-[#1e40cf] text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-2 transition">
-          <i class="fa-solid fa-cloud-arrow-up"></i> Upload PDF
-        </button>
-      </div>
-    </div>
+  <!-- BODY WRAPPER -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative">
 
-    <!-- FILTER & PENCARIAN -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row justify-between gap-3">
-        <div class="relative w-full sm:w-80">
-          <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input id="inputCari" type="text" oninput="renderTabel()" placeholder="Cari judul program, nomor dokumen, satker..." class="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+    <!-- SIDEBAR KIRI (Tree Folder: DIPA & TAGIHAN) -->
+    <aside id="sidebar" class="w-64 shrink-0 bg-[#f6f7f9] border-r border-slate-300 flex flex-col transition-all duration-200 z-20 absolute md:relative inset-y-0 left-0 -translate-x-full md:translate-x-0">
+      <div class="p-2.5 border-b border-slate-200 bg-white">
+        <div class="relative">
+          <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+          <input id="searchMenu" type="text" oninput="renderTree()" placeholder="Pencarian Menu"
+            class="w-full pl-7 pr-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#0a1654] focus:border-[#0a1654]">
         </div>
-        <div class="flex items-center gap-2">
-          <select id="filterKategori" onchange="renderTabel()" class="px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-600">
-            <option value="ALL">Semua Kategori</option>
-            <option value="RKA / DIPA">RKA / DIPA</option>
-            <option value="Perwabkeu">Perwabkeu</option>
-            <option value="Kegiatan">Kegiatan</option>
-            <option value="Laporan">Laporan</option>
-            <option value="Regulasi">Regulasi</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
-          <button onclick="muatData()" title="Muat Ulang" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg text-slate-700 text-xs">
+      </div>
+
+      <div class="flex-1 overflow-y-auto py-1.5 text-xs" id="sidebarTree">
+        <div class="px-3 py-4 text-center text-slate-400 text-[11px]">
+          <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat folder...
+        </div>
+      </div>
+
+      <div class="p-2 border-t border-slate-200 bg-white text-[10px] text-slate-500 flex items-center justify-between">
+        <span><i class="fa-brands fa-google-drive text-[#0a1654] mr-1"></i> Sinkron Drive</span>
+        <button onclick="muatSemua(true)" class="text-[#1834ad] hover:underline font-semibold">Refresh</button>
+      </div>
+    </aside>
+
+    <!-- OVERLAY MOBILE -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/30 z-10 hidden md:hidden"></div>
+
+    <!-- WORKSPACE UTAMA (Pola Master-Detail) -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#eef1f5]">
+
+      <!-- BREADCRUMB & HEADER PANEL -->
+      <div class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div id="breadcrumb" class="flex items-center flex-wrap gap-1 text-xs font-semibold text-slate-600">
+          <span class="text-[#0a1654]">Memuat...</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="bukaModalFolder()"
+            class="px-2.5 py-1 rounded bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[11px] font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-folder-plus text-amber-600"></i> Folder Baru
+          </button>
+          <button onclick="bukaModalUpload()"
+            class="px-2.5 py-1 rounded bg-[#0a1654] hover:bg-[#14267a] text-white text-[11px] font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload File
+          </button>
+          <button onclick="muatIsiFolder(currentFolderId, true)" title="Muat Ulang Folder"
+            class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px]">
             <i id="iconRefresh" class="fa-solid fa-rotate"></i>
           </button>
         </div>
       </div>
 
-      <!-- TABEL -->
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs border-collapse min-w-[680px]">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
-              <th class="py-3 px-4 w-12 text-center">No</th>
-              <th class="py-3 px-4">Judul Program &amp; File</th>
-              <th class="py-3 px-4 w-32">Kategori</th>
-              <th class="py-3 px-4 w-32">Tanggal</th>
-              <th class="py-3 px-4 w-28 text-center">Ukuran</th>
-              <th class="py-3 px-4 w-36 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyData" class="divide-y divide-slate-100">
-            <tr>
-              <td colspan="6" class="py-10 text-center text-slate-400">
-                <i class="fa-solid fa-circle-notch fa-spin text-xl text-blue-600 mb-2"></i>
-                <p>Memuat data...</p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- KONTEN SCROLLABLE -->
+      <div class="flex-1 overflow-y-auto p-3 space-y-3">
+
+        <!-- PANEL TABEL MASTER -->
+        <div class="bg-white border border-slate-300 rounded-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse min-w-[640px]">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-300">
+                  <th class="py-2 px-3 w-10 text-center">No</th>
+                  <th class="py-2 px-3">Nama Folder / File</th>
+                  <th class="py-2 px-3 w-24">Tipe</th>
+                  <th class="py-2 px-3 w-40">Diubah</th>
+                  <th class="py-2 px-3 w-24 text-right">Ukuran</th>
+                  <th class="py-2 px-3 w-24 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyItems" class="divide-y divide-slate-200">
+                <tr>
+                  <td colspan="6" class="py-8 text-center text-slate-400">
+                    <i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat isi folder...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- PAGINATION -->
+          <div class="px-3 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span id="infoPagination" class="text-slate-600 font-mono-code">0 item</span>
+            <div class="flex items-center gap-1" id="paginationControls"></div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500">Baris:</span>
+              <select id="pageSize" onchange="currentPage=1; renderTable()" class="border border-slate-300 rounded px-1.5 py-0.5 bg-white text-[11px] font-semibold">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAR FILTER & PENCARIAN (Ala SAKTI) -->
+        <div class="bg-white border border-slate-300 rounded-sm p-2.5 flex flex-wrap items-center gap-2">
+          <select id="filterTipe" onchange="currentPage=1; renderTable()" class="border border-slate-300 rounded px-2 py-1 text-xs bg-slate-50 outline-none">
+            <option value="ALL">Semua</option>
+            <option value="FOLDER">Folder</option>
+            <option value="FILE">File</option>
+          </select>
+          <input id="inputCari" type="text" onkeydown="if(event.key==='Enter'){currentPage=1;renderTable()}" placeholder="Tulis kriteria pencarian..."
+            class="flex-1 min-w-[180px] border border-slate-300 rounded px-2.5 py-1 text-xs outline-none focus:border-[#0a1654]">
+          <button onclick="currentPage=1; renderTable()"
+            class="px-3.5 py-1 rounded bg-[#1834ad] hover:bg-[#1e40cf] text-white text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-search text-[10px]"></i> Cari
+          </button>
+          <button onclick="document.getElementById('inputCari').value=''; document.getElementById('filterTipe').value='ALL'; currentPage=1; renderTable();"
+            class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-600 text-xs">
+            Reset
+          </button>
+        </div>
+
+        <!-- PANEL DETAIL BAWAH (Menggantikan Detail ADK) -->
+        <div class="bg-white border border-slate-300 rounded-sm overflow-hidden">
+          <div class="px-3 py-2 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
+            <span class="text-xs font-bold text-[#0a1654]">Detail Dokumen</span>
+            <span id="detailBadge" class="text-[10px] font-mono-code text-slate-500">Pilih baris di tabel atas</span>
+          </div>
+          <div id="detailPanel" class="p-3 text-xs text-slate-500">
+            Klik salah satu baris folder atau file pada tabel di atas untuk melihat rinciannya.
+          </div>
+        </div>
+
       </div>
-    </div>
-  </main>
 
-  <!-- FOOTER -->
-  <footer class="bg-[#0a1654] text-blue-200 border-t border-[#1b3296] py-4 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 text-center text-xs">
-      <p>&copy; 2026 <span class="text-white font-semibold">Sikeu Polres Bondowoso</span> &bull; Gemi Artha Prasaja Nagara Jaya</p>
-    </div>
-  </footer>
+      <!-- FOOTER TIPIS -->
+      <footer class="bg-white border-t border-slate-300 px-4 py-1.5 text-[10px] text-slate-500 flex items-center justify-between shrink-0">
+        <span><strong class="text-[#0a1654]">WEDANG</strong> &bull; Sikeu Polres Bondowoso</span>
+        <span class="font-mono-code">Gemi Artha Prasaja Nagara Jaya</span>
+      </footer>
+    </main>
+  </div>
 
-  <!-- MODAL UPLOAD PDF -->
-  <div id="modalUpload" onclick="if(event.target===this) tutupModalUpload()" class="fixed inset-0 bg-[#060d36]/70 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-lg w-full overflow-hidden shadow-xl border border-slate-200">
-      <div class="bg-[#0a1654] px-5 py-4 text-white flex justify-between items-center">
-        <div>
-          <h3 class="font-bold text-sm">Upload File Program (PDF)</h3>
-          <p class="text-[11px] text-blue-200">File otomatis disimpan ke Google Drive</p>
-        </div>
-        <button onclick="tutupModalUpload()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- MODAL FOLDER BARU -->
+  <div id="modalFolder" onclick="if(event.target===this) tutupModalFolder()" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded border border-slate-300 max-w-sm w-full overflow-hidden shadow-xl">
+      <div class="bg-[#0a1654] text-white px-4 py-2.5 flex items-center justify-between">
+        <span class="text-xs font-bold">Buat Folder Baru</span>
+        <button onclick="tutupModalFolder()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form id="formUpload" onsubmit="prosesUpload(event)" class="p-5 space-y-3.5 text-xs">
+      <form onsubmit="prosesBuatFolder(event)" class="p-4 space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Judul Program *</label>
-          <input id="fJudul" type="text" required placeholder="Contoh: RKA Belanja Modal TA 2026" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Kategori</label>
-            <select id="fKategori" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-600">
-              <option value="RKA / DIPA">RKA / DIPA</option>
-              <option value="Perwabkeu">Perwabkeu</option>
-              <option value="Kegiatan">Kegiatan</option>
-              <option value="Laporan">Laporan</option>
-              <option value="Regulasi">Regulasi</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Satker / Unit</label>
-            <input id="fSatker" type="text" value="Polres Bondowoso" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Nomor Dokumen</label>
-            <input id="fNomor" type="text" placeholder="Opsional" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Tanggal Dokumen</label>
-            <input id="fTanggal" type="date" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none">
-          </div>
+          <label class="block font-semibold text-slate-600 mb-1">Lokasi Induk</label>
+          <div id="lblParentFolder" class="px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded text-slate-700 font-semibold"></div>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Keterangan</label>
-          <textarea id="fKet" rows="2" placeholder="Catatan singkat (opsional)" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 outline-none"></textarea>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Folder *</label>
+          <input id="inputNamaFolder" type="text" required placeholder="Contoh: Belanja Modal / Januari"
+            class="w-full px-2.5 py-1.5 border border-slate-300 rounded focus:outline-none focus:border-[#0a1654]">
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Pilih File PDF *</label>
-          <input id="fFile" type="file" accept="application/pdf" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-300 rounded-lg p-1">
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="tutupModalFolder()" class="px-3 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50">Batal</button>
+          <button id="btnBuatFolder" type="submit" class="px-3 py-1.5 bg-[#0a1654] hover:bg-[#14267a] text-white font-semibold rounded">Simpan Folder</button>
         </div>
+      </form>
+    </div>
+  </div>
 
-        <!-- PROGRESS BAR -->
-        <div id="wrapProgress" class="hidden space-y-1.5 pt-1">
-          <div class="flex justify-between text-[11px] font-semibold text-blue-700">
+  <!-- MODAL UPLOAD FILE -->
+  <div id="modalUpload" onclick="if(event.target===this) tutupModalUpload()" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded border border-slate-300 max-w-md w-full overflow-hidden shadow-xl">
+      <div class="bg-[#0a1654] text-white px-4 py-2.5 flex items-center justify-between">
+        <span class="text-xs font-bold">Upload File ke Google Drive</span>
+        <button onclick="tutupModalUpload()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="prosesUpload(event)" class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Folder Tujuan</label>
+          <div id="lblUploadTarget" class="px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded text-slate-700 font-semibold"></div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pilih File *</label>
+          <input id="inputFileUpload" type="file" required
+            class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#0a1654] border border-slate-300 rounded p-1">
+        </div>
+        <div id="wrapProgress" class="hidden space-y-1">
+          <div class="flex justify-between text-[11px] font-semibold text-[#0a1654]">
             <span id="lblProgress">Menyiapkan upload...</span>
             <span id="pctProgress" class="font-mono-code">0%</span>
           </div>
-          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div id="barProgress" class="h-full bg-[#1834ad] transition-all duration-150" style="width:0%"></div>
+          <div class="w-full h-2 bg-slate-200 rounded overflow-hidden">
+            <div id="barProgress" class="h-full bg-[#0a1654] transition-all duration-150" style="width:0%"></div>
           </div>
         </div>
-
-        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
-          <button type="button" onclick="tutupModalUpload()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 font-semibold hover:bg-slate-100">Batal</button>
-          <button id="btnSimpanUpload" type="submit" class="px-4 py-2 bg-[#1834ad] hover:bg-[#1e40cf] text-white font-bold rounded-lg flex items-center gap-1.5">
-            <i class="fa-solid fa-cloud-arrow-up"></i> Upload &amp; Simpan
-          </button>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="tutupModalUpload()" class="px-3 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50">Batal</button>
+          <button id="btnSubmitUpload" type="submit" class="px-3 py-1.5 bg-[#0a1654] hover:bg-[#14267a] text-white font-semibold rounded">Upload</button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://grlwmggqyqhmfmqplaoc.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_36iGZTE1HTEgvteBaGlj8A_1lfJvLA9';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    let allRows = [];
+    const FOLDER_MIME = 'application/vnd.google-apps.folder';
+    let rootFolders = []; // [{id, name}]
+    let folderMeta = {};  // id -> {id, name, parentId, childrenLoaded, subfolders: []}
+    let expandedIds = new Set();
+    let currentFolderId = null;
+    let currentItems = [];
+    let selectedItem = null;
+    let currentPage = 1;
+    let sidebarOpen = window.innerWidth >= 768;
 
     function esc(s) {
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -220,9 +267,19 @@
 
     function formatBytes(bytes) {
       const n = Number(bytes) || 0;
+      if (!n) return '-';
       if (n < 1024) return n + ' B';
       if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
       return (n / 1048576).toFixed(2) + ' MB';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      return d.toLocaleString('id-ID', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      }).replace('.', ':');
     }
 
     function showToast(msg, type = 'info') {
@@ -230,78 +287,350 @@
       const cls = type === 'success' ? 'bg-emerald-950 border-emerald-700 text-emerald-50'
         : type === 'error' ? 'bg-red-950 border-red-700 text-red-50'
         : 'bg-[#0a1654] border-[#1b3296] text-white';
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs max-w-xs ${cls}`;
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded border shadow-lg text-xs max-w-xs ${cls}`;
       el.textContent = msg;
       document.getElementById('toastContainer').appendChild(el);
       setTimeout(() => el.remove(), 4000);
     }
 
-    async function muatData() {
-      const tahun = document.getElementById('filterTahun').value;
-      const icon = document.getElementById('iconRefresh');
-      icon.classList.add('fa-spin');
-      const { data, error } = await db
-        .from('file_program')
-        .select('*')
-        .eq('tahun', tahun)
-        .order('created_at', { ascending: false });
-      icon.classList.remove('fa-spin');
-      if (error) {
-        showToast('Gagal memuat data: ' + error.message, 'error');
-        return;
+    function updateClock() {
+      const d = new Date();
+      const tgl = d.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      const jam = d.toLocaleTimeString('id-ID', { hour12: false });
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = `${tgl} ${jam} (WIB)`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      const ic = document.getElementById('iconToggleSidebar');
+      sidebarOpen = !sidebarOpen;
+
+      if (window.innerWidth < 768) {
+        sb.classList.toggle('-translate-x-full', !sidebarOpen);
+        ov.classList.toggle('hidden', !sidebarOpen);
+      } else {
+        sb.classList.toggle('md:hidden', !sidebarOpen);
       }
-      allRows = data || [];
-      renderTabel();
+      ic.className = sidebarOpen ? 'fa-solid fa-chevron-left' : 'fa-solid fa-chevron-right';
     }
 
-    function renderTabel() {
-      const q = (document.getElementById('inputCari').value || '').toLowerCase().trim();
-      const kat = document.getElementById('filterKategori').value;
-      const tbody = document.getElementById('tbodyData');
+    async function muatSemua(force = false) {
+      try {
+        const res = await fetch('/api/drive-list?mode=roots');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal memuat folder utama.');
 
-      const filtered = allRows.filter(r => {
-        const cocokKat = kat === 'ALL' || r.kategori === kat;
-        const teks = `${r.judul_program} ${r.nomor_dokumen || ''} ${r.satker || ''} ${r.nama_file}`.toLowerCase();
-        const cocokQ = !q || teks.includes(q);
-        return cocokKat && cocokQ;
+        rootFolders = [data.roots.DIPA, data.roots.TAGIHAN].filter(Boolean);
+        rootFolders.forEach(f => {
+          folderMeta[f.id] = { id: f.id, name: f.name, parentId: null, childrenLoaded: false, subfolders: [] };
+          expandedIds.add(f.id);
+        });
+
+        await Promise.all(rootFolders.map(f => muatSubfolderSidebar(f.id)));
+        renderTree();
+
+        const targetId = (!force && currentFolderId && folderMeta[currentFolderId])
+          ? currentFolderId
+          : (rootFolders[0]?.id || null);
+
+        if (targetId) await muatIsiFolder(targetId, true);
+      } catch (err) {
+        showToast(err.message, 'error');
+        document.getElementById('sidebarTree').innerHTML =
+          `<div class="p-3 text-red-600 text-[11px]">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function muatSubfolderSidebar(folderId) {
+      const res = await fetch(`/api/drive-list?folderId=${encodeURIComponent(folderId)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membaca subfolder.');
+
+      const subfolders = (data.files || []).filter(f => f.mimeType === FOLDER_MIME);
+      if (folderMeta[folderId]) {
+        folderMeta[folderId].childrenLoaded = true;
+        folderMeta[folderId].subfolders = subfolders.map(sf => {
+          if (!folderMeta[sf.id]) {
+            folderMeta[sf.id] = { id: sf.id, name: sf.name, parentId: folderId, childrenLoaded: false, subfolders: [] };
+          } else {
+            folderMeta[sf.id].name = sf.name;
+            folderMeta[sf.id].parentId = folderId;
+          }
+          return sf.id;
+        });
+      }
+      return data.files || [];
+    }
+
+    function buildTreeHtml(ids, depth = 0, query = '') {
+      let html = '';
+      for (const id of ids) {
+        const node = folderMeta[id];
+        if (!node) continue;
+        const matchSelf = !query || node.name.toLowerCase().includes(query);
+        const childHtml = (node.subfolders.length > 0 && (expandedIds.has(id) || query))
+          ? buildTreeHtml(node.subfolders, depth + 1, query)
+          : '';
+        if (!matchSelf && !childHtml) continue;
+
+        const isActive = currentFolderId === id;
+        const isExpanded = expandedIds.has(id);
+        const pad = 12 + depth * 14;
+
+        html += `
+          <div class="tree-item flex items-center justify-between pr-2 py-1.5 cursor-pointer select-none ${isActive ? 'active' : 'text-slate-700'}"
+               style="padding-left:${pad}px" onclick="pilihFolder('${id}')">
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid ${isExpanded && depth === 0 ? 'fa-folder-open' : 'fa-folder'} ${depth === 0 ? 'text-[#0a1654]' : 'text-amber-600'} text-[12px] shrink-0"></i>
+              <span class="truncate ${depth === 0 ? 'font-bold tracking-wide' : 'font-medium'}">${esc(node.name)}</span>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); toggleExpand('${id}')"
+              class="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-700">
+              <i class="fa-solid ${isExpanded ? 'fa-chevron-down' : 'fa-chevron-right'} text-[9px]"></i>
+            </button>
+          </div>
+          ${childHtml}
+        `;
+      }
+      return html;
+    }
+
+    function renderTree() {
+      const q = (document.getElementById('searchMenu').value || '').toLowerCase().trim();
+      const html = buildTreeHtml(rootFolders.map(r => r.id), 0, q);
+      document.getElementById('sidebarTree').innerHTML = html ||
+        `<div class="px-3 py-4 text-center text-slate-400 text-[11px]">Folder tidak ditemukan.</div>`;
+    }
+
+    async function toggleExpand(id) {
+      if (expandedIds.has(id)) {
+        expandedIds.delete(id);
+      } else {
+        expandedIds.add(id);
+        await muatSubfolderSidebar(id);
+      }
+      renderTree();
+    }
+
+    async function pilihFolder(id) {
+      if (window.innerWidth < 768 && sidebarOpen) toggleSidebar();
+      expandedIds.add(id);
+      await muatIsiFolder(id, true);
+    }
+
+    function getPathArray(folderId) {
+      const path = [];
+      let cur = folderId;
+      let guard = 0;
+      while (cur && folderMeta[cur] && guard < 20) {
+        path.unshift(folderMeta[cur]);
+        cur = folderMeta[cur].parentId;
+        guard++;
+      }
+      return path;
+    }
+
+    function getPathLabel(folderId) {
+      return getPathArray(folderId).map(n => n.name).join(' / ') || '-';
+    }
+
+    function renderBreadcrumb() {
+      const path = getPathArray(currentFolderId);
+      const html = path.map((node, idx) => {
+        const last = idx === path.length - 1;
+        return last
+          ? `<span class="text-[#0a1654] font-bold">${esc(node.name)}</span>`
+          : `<button onclick="pilihFolder('${node.id}')" class="hover:underline text-slate-600">${esc(node.name)}</button>
+             <i class="fa-solid fa-chevron-right text-[9px] text-slate-400 mx-0.5"></i>`;
+      }).join('');
+      document.getElementById('breadcrumb').innerHTML =
+        `<i class="fa-solid fa-folder-open text-amber-600 mr-1"></i>` + html;
+    }
+
+    async function muatIsiFolder(folderId, resetPage = false) {
+      if (!folderId) return;
+      currentFolderId = folderId;
+      selectedItem = null;
+      if (resetPage) currentPage = 1;
+
+      const icon = document.getElementById('iconRefresh');
+      icon.classList.add('fa-spin');
+      renderBreadcrumb();
+      renderTree();
+
+      try {
+        const files = await muatSubfolderSidebar(folderId);
+        currentItems = files;
+        renderTree();
+        renderTable();
+        renderDetail(null);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        icon.classList.remove('fa-spin');
+      }
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('inputCari').value || '').toLowerCase().trim();
+      const tipe = document.getElementById('filterTipe').value;
+      const size = Number(document.getElementById('pageSize').value) || 10;
+
+      const filtered = currentItems.filter(item => {
+        const isFolder = item.mimeType === FOLDER_MIME;
+        if (tipe === 'FOLDER' && !isFolder) return false;
+        if (tipe === 'FILE' && isFolder) return false;
+        if (q && !item.name.toLowerCase().includes(q)) return false;
+        return true;
       });
 
-      document.getElementById('statTotal').textContent = filtered.length;
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / size));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * size;
+      const pageItems = filtered.slice(start, start + size);
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada dokumen file program.</td></tr>`;
-        return;
+      document.getElementById('infoPagination').textContent =
+        total === 0 ? '0 item' : `${start + 1}–${Math.min(start + size, total)} dari ${total} item`;
+
+      const tbody = document.getElementById('tbodyItems');
+      if (pageItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Folder ini kosong atau tidak ada item yang cocok.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageItems.map((item, i) => {
+          const isFolder = item.mimeType === FOLDER_MIME;
+          const isSel = selectedItem && selectedItem.id === item.id;
+          return `
+            <tr onclick="pilihBaris('${item.id}')"
+                ${isFolder ? `ondblclick="pilihFolder('${item.id}')"` : ''}
+                class="cursor-pointer hover:bg-blue-50/70 transition ${isSel ? 'row-selected' : ''}">
+              <td class="py-2 px-3 text-center text-slate-500 font-mono-code">${start + i + 1}</td>
+              <td class="py-2 px-3">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid ${isFolder ? 'fa-folder text-amber-500' : 'fa-file-pdf text-red-600'} text-sm shrink-0"></i>
+                  <span class="${isFolder ? 'font-bold text-[#0a1654]' : 'font-medium text-slate-800'} break-all">${esc(item.name)}</span>
+                </div>
+              </td>
+              <td class="py-2 px-3">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isFolder ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-blue-50 text-[#0a1654] border border-blue-200'}">
+                  ${isFolder ? 'FOLDER' : 'FILE'}
+                </span>
+              </td>
+              <td class="py-2 px-3 font-mono-code text-[11px] text-slate-600">${formatDate(item.modifiedTime)}</td>
+              <td class="py-2 px-3 font-mono-code text-[11px] text-slate-600 text-right">${isFolder ? '-' : formatBytes(item.size)}</td>
+              <td class="py-2 px-3 text-center whitespace-nowrap">
+                ${isFolder
+                  ? `<button onclick="event.stopPropagation(); pilihFolder('${item.id}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-[#0a1654]">Buka</button>`
+                  : `<a href="${esc(item.webViewLink)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded bg-[#0a1654] hover:bg-[#14267a] text-[10px] font-bold text-white">Lihat</a>`
+                }
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
-      tbody.innerHTML = filtered.map((r, i) => `
-        <tr class="hover:bg-blue-50/50 transition">
-          <td class="py-3 px-4 text-center text-slate-500 font-medium">${i + 1}</td>
-          <td class="py-3 px-4">
-            <div class="font-bold text-slate-800">${esc(r.judul_program)}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-x-2">
-              <span><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>${esc(r.nama_file)}</span>
-              ${r.nomor_dokumen ? `<span>&bull; No: ${esc(r.nomor_dokumen)}</span>` : ''}
-            </div>
-            ${r.keterangan ? `<div class="text-[11px] text-slate-400 mt-0.5">${esc(r.keterangan)}</div>` : ''}
-          </td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">${esc(r.kategori)}</span>
-          </td>
-          <td class="py-3 px-4 text-slate-600 font-mono-code text-[11px]">${esc(r.tanggal_dokumen || '-')}</td>
-          <td class="py-3 px-4 text-center text-slate-600 font-mono-code text-[11px]">${formatBytes(r.ukuran_file)}</td>
-          <td class="py-3 px-4 text-center whitespace-nowrap">
-            <a href="${esc(r.drive_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Buka
+      // Pagination buttons
+      const ctrl = document.getElementById('paginationControls');
+      const btn = (lbl, page, disabled, active = false) =>
+        `<button ${disabled ? 'disabled' : `onclick="currentPage=${page}; renderTable()"`}
+          class="min-w-[26px] h-6 px-1.5 rounded border text-[11px] font-semibold ${active ? 'bg-[#0a1654] text-white border-[#0a1654]' : disabled ? 'bg-slate-100 text-slate-300 border-slate-200' : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'}">${lbl}</button>`;
+
+      let pHtml = btn('&laquo;', 1, currentPage === 1) + btn('&lsaquo;', currentPage - 1, currentPage === 1);
+      const from = Math.max(1, currentPage - 2);
+      const to = Math.min(totalPages, from + 4);
+      for (let p = from; p <= to; p++) pHtml += btn(p, p, false, p === currentPage);
+      pHtml += btn('&rsaquo;', currentPage + 1, currentPage === totalPages) + btn('&raquo;', totalPages, currentPage === totalPages);
+      ctrl.innerHTML = pHtml;
+    }
+
+    function pilihBaris(id) {
+      selectedItem = currentItems.find(x => x.id === id) || null;
+      renderTable();
+      renderDetail(selectedItem);
+    }
+
+    function renderDetail(item) {
+      const panel = document.getElementById('detailPanel');
+      const badge = document.getElementById('detailBadge');
+      if (!item) {
+        badge.textContent = 'Pilih baris di tabel atas';
+        panel.innerHTML = 'Klik salah satu baris folder atau file pada tabel di atas untuk melihat rinciannya.';
+        return;
+      }
+      const isFolder = item.mimeType === FOLDER_MIME;
+      badge.textContent = isFolder ? 'FOLDER' : 'FILE';
+      panel.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-start">
+          <div class="sm:col-span-2">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Nama</p>
+            <p class="font-bold text-slate-800 mt-0.5 break-all">${esc(item.name)}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Terakhir Diubah</p>
+            <p class="font-mono-code text-slate-700 mt-0.5">${formatDate(item.modifiedTime)}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Ukuran</p>
+            <p class="font-mono-code text-slate-700 mt-0.5">${isFolder ? 'Folder' : formatBytes(item.size)}</p>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">Lokasi: <strong class="text-slate-700">${esc(getPathLabel(currentFolderId))}</strong></span>
+          <div class="flex gap-2">
+            ${isFolder ? `<button onclick="pilihFolder('${item.id}')" class="px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-[#0a1654]">Masuk Folder</button>` : ''}
+            <a href="${esc(item.webViewLink)}" target="_blank" rel="noopener noreferrer"
+               class="px-3 py-1 rounded bg-[#0a1654] hover:bg-[#14267a] text-white text-xs font-semibold inline-flex items-center gap-1.5">
+              <i class="fa-brands fa-google-drive"></i> Buka di Google Drive
             </a>
-          </td>
-        </tr>
-      `).join('');
+          </div>
+        </div>
+      `;
+    }
+
+    function bukaModalFolder() {
+      if (!currentFolderId) return showToast('Tunggu folder selesai dimuat.', 'error');
+      document.getElementById('inputNamaFolder').value = '';
+      document.getElementById('lblParentFolder').textContent = getPathLabel(currentFolderId);
+      document.getElementById('modalFolder').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputNamaFolder').focus(), 50);
+    }
+
+    function tutupModalFolder() {
+      document.getElementById('modalFolder').classList.add('hidden');
+    }
+
+    async function prosesBuatFolder(e) {
+      e.preventDefault();
+      const name = document.getElementById('inputNamaFolder').value.trim();
+      if (!name) return;
+      const btn = document.getElementById('btnBuatFolder');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/drive-create-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, parentId: currentFolderId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal membuat folder.');
+        tutupModalFolder();
+        showToast(`Folder "${name}" berhasil dibuat.`, 'success');
+        await muatIsiFolder(currentFolderId);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function bukaModalUpload() {
-      document.getElementById('formUpload').reset();
-      document.getElementById('fSatker').value = 'Polres Bondowoso';
-      document.getElementById('fTanggal').value = new Date().toISOString().split('T')[0];
+      if (!currentFolderId) return showToast('Tunggu folder selesai dimuat.', 'error');
+      document.getElementById('inputFileUpload').value = '';
+      document.getElementById('lblUploadTarget').textContent = getPathLabel(currentFolderId);
       document.getElementById('wrapProgress').classList.add('hidden');
       document.getElementById('modalUpload').classList.remove('hidden');
     }
@@ -319,86 +648,60 @@
 
     async function prosesUpload(e) {
       e.preventDefault();
-
-      const file = document.getElementById('fFile').files[0];
+      const file = document.getElementById('inputFileUpload').files[0];
       if (!file) return;
-      if (file.type !== 'application/pdf') return showToast('File harus berformat PDF.', 'error');
-
-      const btn = document.getElementById('btnSimpanUpload');
+      const btn = document.getElementById('btnSubmitUpload');
       btn.disabled = true;
 
       try {
         setProgress(10, 'Membuat sesi upload Google Drive...');
         const initRes = await fetch('/api/init-upload', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             fileName: file.name,
-            mimeType: file.type,
-            fileSize: file.size
+            mimeType: file.type || 'application/octet-stream',
+            fileSize: file.size,
+            folderId: currentFolderId
           })
         });
         const initData = await initRes.json();
-        if (!initRes.ok || !initData.uploadUrl) {
-          throw new Error(initData.error || 'Gagal memulai upload.');
-        }
+        if (!initRes.ok || !initData.uploadUrl) throw new Error(initData.error || 'Gagal memulai upload.');
 
-        // Upload langsung dari browser ke Google Drive (mendukung file besar)
-        setProgress(20, 'Mengunggah PDF ke Google Drive...');
+        setProgress(20, 'Mengunggah file ke Google Drive...');
         const driveFile = await new Promise((resolve, reject) => {
           const xhr = new XMLHttpRequest();
           xhr.open('PUT', initData.uploadUrl, true);
-          xhr.setRequestHeader('Content-Type', file.type);
+          xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
           xhr.upload.onprogress = (ev) => {
             if (ev.lengthComputable) {
-              const p = Math.min(85, Math.round(20 + (ev.loaded / ev.total) * 65));
-              setProgress(p, 'Mengunggah PDF ke Google Drive...');
+              const p = Math.min(88, Math.round(20 + (ev.loaded / ev.total) * 68));
+              setProgress(p, 'Mengunggah file ke Google Drive...');
             }
           };
           xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              resolve(JSON.parse(xhr.responseText));
-            } else {
-              reject(new Error('Upload ke Drive gagal (' + xhr.status + ')'));
-            }
+            if (xhr.status >= 200 && xhr.status < 300) resolve(JSON.parse(xhr.responseText));
+            else reject(new Error('Upload gagal (' + xhr.status + ')'));
           };
-          xhr.onerror = () => reject(new Error('Koneksi terputus saat mengunggah ke Google Drive.'));
+          xhr.onerror = () => reject(new Error('Koneksi terputus saat upload.'));
           xhr.send(file);
         });
 
-        setProgress(90, 'Mengatur izin akses file...');
+        setProgress(94, 'Mengatur izin baca file...');
         const finRes = await fetch('/api/finalize-upload', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ fileId: driveFile.id })
         });
-        const finData = await finRes.json();
-        if (!finRes.ok) throw new Error(finData.error || 'Gagal mengatur izin file.');
-
-        setProgress(96, 'Menyimpan metadata ke Supabase...');
-        const { error: dbErr } = await db.from('file_program').insert([{
-          tahun: document.getElementById('filterTahun').value,
-          judul_program: document.getElementById('fJudul').value.trim(),
-          kategori: document.getElementById('fKategori').value,
-          satker: document.getElementById('fSatker').value.trim() || 'Polres Bondowoso',
-          nomor_dokumen: document.getElementById('fNomor').value.trim() || null,
-          tanggal_dokumen: document.getElementById('fTanggal').value || null,
-          keterangan: document.getElementById('fKet').value.trim() || null,
-          nama_file: file.name,
-          ukuran_file: file.size,
-          drive_file_id: finData.fileId,
-          drive_url: finData.driveUrl
-        }]);
-        if (dbErr) throw dbErr;
+        if (!finRes.ok) {
+          const finErr = await finRes.json();
+          throw new Error(finErr.error || 'Gagal mengatur izin file.');
+        }
 
         setProgress(100, 'Selesai!');
         tutupModalUpload();
-        showToast('File PDF berhasil diunggah ke Google Drive & disimpan.', 'success');
-        muatData();
+        showToast(`File "${file.name}" berhasil diunggah.`, 'success');
+        await muatIsiFolder(currentFolderId);
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
@@ -406,7 +709,7 @@
       }
     }
 
-    muatData();
+    muatSemua();
   </script>
 </body>
 </html>
