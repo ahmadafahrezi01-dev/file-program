@@ -20,23 +20,19 @@ async function getGoogleAccessToken() {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { fileName, mimeType, fileSize } = req.body || {};
-    if (!fileName) {
-      return res.status(400).json({ error: 'Nama file wajib dikirim.' });
-    }
+    const { fileName, mimeType, fileSize, folderId } = req.body || {};
+    if (!fileName) return res.status(400).json({ error: 'Nama file wajib dikirim.' });
 
     const accessToken = await getGoogleAccessToken();
-    const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
+    const targetFolderId = folderId || process.env.GOOGLE_DRIVE_FOLDER_ID;
     const origin = req.headers.origin || '';
 
     const metadata = {
       name: fileName,
-      parents: folderId ? [folderId] : []
+      parents: targetFolderId ? [targetFolderId] : []
     };
 
     const initRes = await fetch(
@@ -46,7 +42,7 @@ export default async function handler(req, res) {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json; charset=UTF-8',
-          'X-Upload-Content-Type': mimeType || 'application/pdf',
+          'X-Upload-Content-Type': mimeType || 'application/octet-stream',
           'X-Upload-Content-Length': String(fileSize || 0),
           ...(origin ? { Origin: origin } : {})
         },
@@ -60,9 +56,7 @@ export default async function handler(req, res) {
     }
 
     const uploadUrl = initRes.headers.get('location');
-    if (!uploadUrl) {
-      return res.status(500).json({ error: 'Location header tidak ditemukan dari Google Drive.' });
-    }
+    if (!uploadUrl) return res.status(500).json({ error: 'Location header tidak ditemukan dari Google Drive.' });
 
     return res.status(200).json({ uploadUrl });
   } catch (err) {
