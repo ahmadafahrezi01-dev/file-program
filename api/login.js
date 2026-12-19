@@ -28,17 +28,21 @@ export default async function handler(req, res) {
       { role: 'Admin',     pass: process.env.PASS_ADMIN }
     ];
 
-    const matched = roles.find((r) => r.pass && r.pass === String(password).trim());
-    if (!matched) {
+    const matched = roles.filter((r) => r.pass && r.pass === String(password).trim());
+    if (matched.length === 0) {
       return res.status(401).json({ error: 'KODE AKSES SALAH' });
     }
 
+    const allowedRoles = matched.map((r) => r.role);
+    const roleLabel = allowedRoles.join(', ');
+
     const exp = Date.now() + 12 * 60 * 60 * 1000; // berlaku 12 jam
-    const token = signToken({ role: matched.role, exp }, secret);
+    const token = signToken({ roles: allowedRoles, role: roleLabel, exp }, secret);
 
     return res.status(200).json({
       token,
-      role: matched.role,
+      roles: allowedRoles,
+      role: roleLabel,
       exp
     });
   } catch (err) {
