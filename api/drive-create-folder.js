@@ -81,9 +81,22 @@ export default async function handler(req, res) {
     if (!parentId) return res.status(400).json({ error: 'parentId wajib dikirim.' });
 
     const accessToken = await getGoogleAccessToken();
-    const allowedRootId = await getRoleRootId(accessToken, user.role);
-    if (!allowedRootId || !(await isInsideRoot(accessToken, parentId, allowedRootId))) {
-      return res.status(403).json({ error: `Akses ditolak. Akun ${user.role} hanya boleh mengedit folder ${user.role}.` });
+    const allowedRoles = Array.isArray(user.roles) ? user.roles : (user.role ? [user.role] : []);
+    let hasAccess = false;
+
+    for (const r of allowedRoles) {
+      const rootId = await getRoleRootId(accessToken, r);
+      if (!rootId) continue;
+      if (await isInsideRoot(accessToken, parentId, rootId)) {
+        hasAccess = true;
+        break;
+      }
+    }
+
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: `Akses ditolak. Akun Anda hanya boleh mengedit: ${allowedRoles.join(', ')}.`
+      });
     }
 
     const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
