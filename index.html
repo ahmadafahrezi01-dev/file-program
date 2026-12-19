@@ -299,6 +299,11 @@
   <script>
     const FOLDER_MIME = 'application/vnd.google-apps.folder';
     const AUTH_KEY = 'kopi_auth_session';
+    const MAX_LOGIN_ATTEMPTS = 5;
+    const LOCKOUT_DURATION_MS = 60 * 1000; // 1 menit
+    const LOGIN_FAIL_KEY = 'kopi_login_attempts';
+    const LOGIN_LOCK_KEY = 'kopi_login_lock_until';
+    let loginCountdownInterval = null;
 
     let rootFolders = []; // [{id, name}]
     let protectedIds = new Set();
@@ -381,21 +386,110 @@
       bReadOnly.classList.toggle('hidden', editable);
     }
 
+    function toggleLihatKode() {
+      const input = document.getElementById('inputLoginPass');
+      const icon = document.getElementById('iconTogglePass');
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash text-xs';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye text-xs';
+      }
+    }
+
+    function setLoginError(msg) {
+      const box = document.getElementById('loginErrorBox');
+      const txt = document.getElementById('loginErrorText');
+      if (!box || !txt) return;
+      if (msg) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function cekStatusLockout() {
+      const lockUntil = Number(localStorage.getItem(LOGIN_LOCK_KEY) || 0);
+      const input = document.getElementById('inputLoginPass');
+      const btn = document.getElementById('btnSubmitLogin');
+      const info = document.getElementById('loginCountdownInfo');
+      const secEl = document.getElementById('loginTimerSec');
+
+      if (loginCountdownInterval) {
+        clearInterval(loginCountdownInterval);
+        loginCountdownInterval = null;
+      }
+
+      const updateUI = () => {
+        const sisaMs = Number(localStorage.getItem(LOGIN_LOCK_KEY) || 0) - Date.now();
+        if (sisaMs > 0) {
+          const sisaDetik = Math.ceil(sisaMs / 1000);
+          input.disabled = true;
+          btn.disabled = true;
+          info.classList.remove('hidden');
+          secEl.textContent = sisaDetik;
+          setLoginError('Terlalu banyak percobaan salah (5x).');
+          return true;
+        } else {
+          if (localStorage.getItem(LOGIN_LOCK_KEY)) {
+            localStorage.removeItem(LOGIN_LOCK_KEY);
+            localStorage.setItem(LOGIN_FAIL_KEY, '0');
+          }
+          input.disabled = false;
+          btn.disabled = false;
+          info.classList.add('hidden');
+          if (loginCountdownInterval) {
+            clearInterval(loginCountdownInterval);
+            loginCountdownInterval = null;
+          }
+          return false;
+        }
+      };
+
+      if (lockUntil > Date.now()) {
+        updateUI();
+        loginCountdownInterval = setInterval(updateUI, 1000);
+      } else {
+        updateUI();
+      }
+    }
+
     function bukaModalLogin() {
-      document.getElementById('inputLoginPass').value = '';
+      const input = document.getElementById('inputLoginPass');
+      const icon = document.getElementById('iconTogglePass');
+      input.value = '';
+      input.type = 'password';
+      if (icon) icon.className = 'fa-solid fa-eye text-xs';
+      setLoginError('');
       document.getElementById('modalLogin').classList.remove('hidden');
-      setTimeout(() => document.getElementById('inputLoginPass').focus(), 50);
+      cekStatusLockout();
+      if (!input.disabled) setTimeout(() => input.focus(), 50);
     }
 
     function tutupModalLogin() {
       document.getElementById('modalLogin').classList.add('hidden');
+      if (loginCountdownInterval) {
+        clearInterval(loginCountdownInterval);
+        loginCountdownInterval = null;
+      }
     }
 
     async function prosesLogin(e) {
       e.preventDefault();
+      const lockUntil = Number(localStorage.getItem(LOGIN_LOCK_KEY) || 0);
+      if (lockUntil > Date.now()) {
+        cekStatusLockout();
+        return;
+      }
+
       const password = document.getElementById('inputLoginPass').value;
       const btn = document.getElementById('btnSubmitLogin');
       btn.disabled = true;
+      setLoginError('');
+
       try {
         const res = await fetch('/api/login', {
           method: 'POST',
@@ -403,7 +497,26 @@
           body: JSON.stringify({ password })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Login gagal.');
+
+        if (!res.ok) {
+          const fails = Number(localStorage.getItem(LOGIN_FAIL_KEY) || 0) + 1;
+          localStorage.setItem(LOGIN_FAIL_KEY, String(fails));
+
+          if (fails >= MAX_LOGIN_ATTEMPTS) {
+            localStorage.setItem(LOGIN_LOCK_KEY, String(Date.now() + LOCKOUT_DURATION_MS));
+            showToast('KODE AKSES SALAH (5x). Tunggu 1 menit.', 'error');
+            cekStatusLockout();
+          } else {
+            const sisa = MAX_LOGIN_ATTEMPTS - fails;
+            setLoginError(`KODE AKSES SALAH (sisa ${sisa} percobaan)`);
+            showToast('KODE AKSES SALAH', 'error');
+          }
+          return;
+        }
+
+        // Reset hitungan gagal saat login berhasil
+        localStorage.removeItem(LOGIN_FAIL_KEY);
+        localStorage.removeItem(LOGIN_LOCK_KEY);
 
         authSession = { token: data.token, role: data.role, exp: data.exp };
         localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
@@ -413,9 +526,11 @@
         renderDetail(selectedItem);
         showToast(`Berhasil login sebagai ${data.role}.`, 'success');
       } catch (err) {
-        showToast(err.message, 'error');
+        setLoginError(err.message || 'Gagal menghubungi server.');
+        showToast(err.message || 'Gagal menghubungi server.', 'error');
       } finally {
-        btn.disabled = false;
+        const stillLocked = Number(localStorage.getItem(LOGIN_LOCK_KEY) || 0) > Date.now();
+        if (!stillLocked) btn.disabled = false;
       }
     }
 
