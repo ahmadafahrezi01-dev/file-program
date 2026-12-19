@@ -27,7 +27,7 @@
   <!-- TOAST -->
   <div id="toastContainer" class="fixed top-14 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- TOPBAR (Gaya SAKTI, Warna Navy KERIPIK TAPE) -->
+  <!-- TOPBAR -->
   <header class="bg-[#0a1654] text-white h-12 shrink-0 flex items-center justify-between px-3 sm:px-4 border-b-2 border-amber-500 z-30">
     <div class="flex items-center gap-3">
       <div class="flex items-center gap-2">
@@ -49,6 +49,9 @@
     </div>
 
     <div class="flex items-center gap-2">
+      <!-- AREA LOGIN / STATUS USER -->
+      <div id="authArea" class="flex items-center gap-1.5"></div>
+
       <a href="https://portal-sikeu.vercel.app"
          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#12247a] hover:bg-[#1b3296] border border-[#2440b8] text-[11px] font-semibold text-white transition">
         <i class="fa-solid fa-house text-[10px]"></i>
@@ -60,7 +63,7 @@
   <!-- BODY WRAPPER -->
   <div class="flex flex-1 min-h-0 overflow-hidden relative">
 
-    <!-- SIDEBAR KIRI (Tree Folder: DIPA & TAGIHAN) -->
+    <!-- SIDEBAR KIRI -->
     <aside id="sidebar" class="w-64 shrink-0 bg-[#f6f7f9] border-r border-slate-300 flex flex-col transition-all duration-200 z-20 absolute md:relative inset-y-0 left-0 -translate-x-full md:translate-x-0">
       <div class="p-2.5 border-b border-slate-200 bg-white">
         <div class="relative">
@@ -85,7 +88,7 @@
     <!-- OVERLAY MOBILE -->
     <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/30 z-10 hidden md:hidden"></div>
 
-    <!-- WORKSPACE UTAMA (Pola Master-Detail) -->
+    <!-- WORKSPACE UTAMA -->
     <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#eef1f5]">
 
       <!-- BREADCRUMB & HEADER PANEL -->
@@ -94,12 +97,15 @@
           <span class="text-[#0a1654]">Memuat...</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="bukaModalFolder()"
-            class="px-2.5 py-1 rounded bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[11px] font-semibold flex items-center gap-1.5">
+          <span id="badgeReadOnly" class="hidden px-2 py-1 rounded bg-slate-100 border border-slate-300 text-slate-500 text-[10px] font-semibold">
+            <i class="fa-solid fa-lock mr-1"></i>Hanya Lihat
+          </span>
+          <button id="btnToolbarFolder" onclick="bukaModalFolder()"
+            class="hidden px-2.5 py-1 rounded bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[11px] font-semibold items-center gap-1.5">
             <i class="fa-solid fa-folder-plus text-amber-600"></i> Folder Baru
           </button>
-          <button onclick="bukaModalUpload()"
-            class="px-2.5 py-1 rounded bg-[#0a1654] hover:bg-[#14267a] text-white text-[11px] font-semibold flex items-center gap-1.5">
+          <button id="btnToolbarUpload" onclick="bukaModalUpload()"
+            class="hidden px-2.5 py-1 rounded bg-[#0a1654] hover:bg-[#14267a] text-white text-[11px] font-semibold items-center gap-1.5">
             <i class="fa-solid fa-cloud-arrow-up"></i> Upload File
           </button>
           <button onclick="muatIsiFolder(currentFolderId, true)" title="Muat Ulang Folder"
@@ -151,7 +157,7 @@
           </div>
         </div>
 
-        <!-- BAR FILTER & PENCARIAN (Ala SAKTI) -->
+        <!-- BAR FILTER & PENCARIAN -->
         <div class="bg-white border border-slate-300 rounded-sm p-2.5 flex flex-wrap items-center gap-2">
           <select id="filterTipe" onchange="currentPage=1; renderTable()" class="border border-slate-300 rounded px-2 py-1 text-xs bg-slate-50 outline-none">
             <option value="ALL">Semua</option>
@@ -170,7 +176,7 @@
           </button>
         </div>
 
-        <!-- PANEL DETAIL BAWAH (Menggantikan Detail ADK) -->
+        <!-- PANEL DETAIL BAWAH -->
         <div class="bg-white border border-slate-300 rounded-sm overflow-hidden">
           <div class="px-3 py-2 bg-slate-100 border-b border-slate-300 flex items-center justify-between">
             <span class="text-xs font-bold text-[#0a1654]">Detail Dokumen</span>
@@ -189,6 +195,28 @@
         <span class="font-mono-code">Gemi Artha Prasaja Nagara Jaya</span>
       </footer>
     </main>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div id="modalLogin" onclick="if(event.target===this) tutupModalLogin()" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded border border-slate-300 max-w-xs w-full overflow-hidden shadow-xl">
+      <div class="bg-[#0a1654] text-white px-4 py-2.5 flex items-center justify-between">
+        <span class="text-xs font-bold"><i class="fa-solid fa-key text-amber-300 mr-1.5"></i>Login Operator</span>
+        <button onclick="tutupModalLogin()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="prosesLogin(event)" class="p-4 space-y-3 text-xs">
+        <p class="text-[11px] text-slate-500">Masukkan kode akses program Anda untuk mengaktifkan hak edit (buat folder, upload, dan hapus).</p>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Kode Akses *</label>
+          <input id="inputLoginPass" type="password" required placeholder="Masukkan kode..."
+            class="w-full px-2.5 py-1.5 border border-slate-300 rounded focus:outline-none focus:border-[#0a1654]">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="tutupModalLogin()" class="px-3 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50">Batal</button>
+          <button id="btnSubmitLogin" type="submit" class="px-3.5 py-1.5 bg-[#0a1654] hover:bg-[#14267a] text-white font-semibold rounded">Masuk</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- MODAL FOLDER BARU -->
@@ -252,6 +280,8 @@
 
   <script>
     const FOLDER_MIME = 'application/vnd.google-apps.folder';
+    const AUTH_KEY = 'kopi_auth_session';
+
     let rootFolders = []; // [{id, name}]
     let protectedIds = new Set();
     let folderMeta = {};  // id -> {id, name, parentId, childrenLoaded, subfolders: []}
@@ -261,6 +291,124 @@
     let selectedItem = null;
     let currentPage = 1;
     let sidebarOpen = window.innerWidth >= 768;
+    let authSession = loadSession(); // { token, role, exp } | null
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed.exp || Date.now() > parsed.exp) {
+          localStorage.removeItem(AUTH_KEY);
+          return null;
+        }
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function getAuthHeaders() {
+      return authSession?.token
+        ? { Authorization: `Bearer ${authSession.token}` }
+        : {};
+    }
+
+    function getCurrentRootName(folderId = currentFolderId) {
+      const path = getPathArray(folderId);
+      return path[0]?.name || null;
+    }
+
+    function canEditFolder(folderId = currentFolderId) {
+      if (!authSession || !folderId) return false;
+      const rootName = getCurrentRootName(folderId);
+      return rootName === authSession.role;
+    }
+
+    function renderAuthArea() {
+      const el = document.getElementById('authArea');
+      if (!el) return;
+      if (authSession) {
+        el.innerHTML = `
+          <span class="px-2 py-1 rounded bg-amber-400 text-[#0a1654] text-[10px] font-bold whitespace-nowrap">
+            <i class="fa-solid fa-user-check mr-1"></i>${esc(authSession.role)}
+          </span>
+          <button onclick="logout()" title="Logout"
+            class="px-2 py-1 rounded bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-semibold transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        `;
+      } else {
+        el.innerHTML = `
+          <button onclick="bukaModalLogin()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-[#0a1654] text-[11px] font-bold transition">
+            <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
+            <span>Login</span>
+          </button>
+        `;
+      }
+      updateToolbarAccess();
+    }
+
+    function updateToolbarAccess() {
+      const editable = canEditFolder(currentFolderId);
+      const bFolder = document.getElementById('btnToolbarFolder');
+      const bUpload = document.getElementById('btnToolbarUpload');
+      const bReadOnly = document.getElementById('badgeReadOnly');
+
+      bFolder.classList.toggle('hidden', !editable);
+      bFolder.classList.toggle('flex', editable);
+      bUpload.classList.toggle('hidden', !editable);
+      bUpload.classList.toggle('flex', editable);
+      bReadOnly.classList.toggle('hidden', editable);
+    }
+
+    function bukaModalLogin() {
+      document.getElementById('inputLoginPass').value = '';
+      document.getElementById('modalLogin').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputLoginPass').focus(), 50);
+    }
+
+    function tutupModalLogin() {
+      document.getElementById('modalLogin').classList.add('hidden');
+    }
+
+    async function prosesLogin(e) {
+      e.preventDefault();
+      const password = document.getElementById('inputLoginPass').value;
+      const btn = document.getElementById('btnSubmitLogin');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login gagal.');
+
+        authSession = { token: data.token, role: data.role, exp: data.exp };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+        tutupModalLogin();
+        renderAuthArea();
+        renderTable();
+        renderDetail(selectedItem);
+        showToast(`Berhasil login sebagai ${data.role}.`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function logout() {
+      authSession = null;
+      localStorage.removeItem(AUTH_KEY);
+      renderAuthArea();
+      renderTable();
+      renderDetail(selectedItem);
+      showToast('Anda telah logout (mode Hanya Lihat).', 'info');
+    }
 
     function isRootFolder(id) {
       return protectedIds.has(id) || rootFolders.some(r => r.id === id);
@@ -387,6 +535,7 @@
         const isActive = currentFolderId === id;
         const isExpanded = expandedIds.has(id);
         const pad = 12 + depth * 14;
+        const isMine = authSession && getCurrentRootName(id) === authSession.role && depth === 0;
 
         html += `
           <div class="tree-item flex items-center justify-between pr-2 py-1.5 cursor-pointer select-none ${isActive ? 'active' : 'text-slate-700'}"
@@ -394,6 +543,7 @@
             <div class="flex items-center gap-2 min-w-0">
               <i class="fa-solid ${isExpanded && depth === 0 ? 'fa-folder-open' : 'fa-folder'} ${depth === 0 ? 'text-[#0a1654]' : 'text-amber-600'} text-[12px] shrink-0"></i>
               <span class="truncate ${depth === 0 ? 'font-bold tracking-wide' : 'font-medium'}">${esc(node.name)}</span>
+              ${isMine ? '<i class="fa-solid fa-pen-to-square text-emerald-600 text-[9px]" title="Akses edit aktif"></i>' : ''}
             </div>
             <button type="button" onclick="event.stopPropagation(); toggleExpand('${id}')"
               class="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-700">
@@ -468,6 +618,7 @@
       icon.classList.add('fa-spin');
       renderBreadcrumb();
       renderTree();
+      updateToolbarAccess();
 
       try {
         const files = await muatSubfolderSidebar(folderId);
@@ -486,6 +637,7 @@
       const q = (document.getElementById('inputCari').value || '').toLowerCase().trim();
       const tipe = document.getElementById('filterTipe').value;
       const size = Number(document.getElementById('pageSize').value) || 10;
+      const editableHere = canEditFolder(currentFolderId);
 
       const filtered = currentItems.filter(item => {
         const isFolder = item.mimeType === FOLDER_MIME;
@@ -511,7 +663,7 @@
         tbody.innerHTML = pageItems.map((item, i) => {
           const isFolder = item.mimeType === FOLDER_MIME;
           const isSel = selectedItem && selectedItem.id === item.id;
-          const canDelete = !isRootFolder(item.id);
+          const canDelete = editableHere && !isRootFolder(item.id);
           return `
             <tr onclick="pilihBaris('${item.id}')"
                 ${isFolder ? `ondblclick="pilihFolder('${item.id}')"` : ''}
@@ -547,7 +699,6 @@
         }).join('');
       }
 
-      // Pagination buttons
       const ctrl = document.getElementById('paginationControls');
       const btn = (lbl, page, disabled, active = false) =>
         `<button ${disabled ? 'disabled' : `onclick="currentPage=${page}; renderTable()"`}
@@ -576,7 +727,7 @@
         return;
       }
       const isFolder = item.mimeType === FOLDER_MIME;
-      const canDelete = !isRootFolder(item.id);
+      const canDelete = canEditFolder(currentFolderId) && !isRootFolder(item.id);
       badge.textContent = isFolder ? 'FOLDER' : 'FILE';
       panel.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-start">
@@ -608,6 +759,9 @@
     }
 
     async function hapusItem(id) {
+      if (!canEditFolder(currentFolderId)) {
+        return showToast('Anda tidak memiliki izin edit di folder ini.', 'error');
+      }
       if (isRootFolder(id)) {
         return showToast('Folder utama Program 1–4, Admin, DIPA & Tagihan tidak boleh dihapus.', 'error');
       }
@@ -622,10 +776,11 @@
       try {
         const res = await fetch('/api/delete', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
           body: JSON.stringify({ id })
         });
         const data = await res.json();
+        if (res.status === 401) { logout(); bukaModalLogin(); }
         if (!res.ok || !data.success) throw new Error(data.error || `Gagal menghapus ${jenis}.`);
 
         expandedIds.delete(id);
@@ -638,7 +793,7 @@
     }
 
     function bukaModalFolder() {
-      if (!currentFolderId) return showToast('Tunggu folder selesai dimuat.', 'error');
+      if (!canEditFolder(currentFolderId)) return showToast('Silakan login dengan akun pemilik folder ini.', 'error');
       document.getElementById('inputNamaFolder').value = '';
       document.getElementById('lblParentFolder').textContent = getPathLabel(currentFolderId);
       document.getElementById('modalFolder').classList.remove('hidden');
@@ -658,10 +813,11 @@
       try {
         const res = await fetch('/api/drive-create-folder', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
           body: JSON.stringify({ name, parentId: currentFolderId })
         });
         const data = await res.json();
+        if (res.status === 401) { logout(); bukaModalLogin(); }
         if (!res.ok) throw new Error(data.error || 'Gagal membuat folder.');
         tutupModalFolder();
         showToast(`Folder "${name}" berhasil dibuat.`, 'success');
@@ -674,7 +830,7 @@
     }
 
     function bukaModalUpload() {
-      if (!currentFolderId) return showToast('Tunggu folder selesai dimuat.', 'error');
+      if (!canEditFolder(currentFolderId)) return showToast('Silakan login dengan akun pemilik folder ini.', 'error');
       document.getElementById('inputFileUpload').value = '';
       document.getElementById('lblUploadTarget').textContent = getPathLabel(currentFolderId);
       document.getElementById('wrapProgress').classList.add('hidden');
@@ -703,7 +859,7 @@
         setProgress(10, 'Membuat sesi upload Google Drive...');
         const initRes = await fetch('/api/init-upload', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
           body: JSON.stringify({
             fileName: file.name,
             mimeType: file.type || 'application/octet-stream',
@@ -712,6 +868,7 @@
           })
         });
         const initData = await initRes.json();
+        if (initRes.status === 401) { logout(); bukaModalLogin(); }
         if (!initRes.ok || !initData.uploadUrl) throw new Error(initData.error || 'Gagal memulai upload.');
 
         setProgress(20, 'Mengunggah file ke Google Drive...');
@@ -755,6 +912,7 @@
       }
     }
 
+    renderAuthArea();
     muatSemua();
   </script>
 </body>
