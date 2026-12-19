@@ -81,9 +81,22 @@ export default async function handler(req, res) {
     if (!folderId) return res.status(400).json({ error: 'folderId tujuan wajib dikirim.' });
 
     const accessToken = await getGoogleAccessToken();
-    const allowedRootId = await getRoleRootId(accessToken, user.role);
-    if (!allowedRootId || !(await isInsideRoot(accessToken, folderId, allowedRootId))) {
-      return res.status(403).json({ error: `Akses ditolak. Akun ${user.role} hanya boleh mengunggah di folder ${user.role}.` });
+    const allowedRoles = Array.isArray(user.roles) ? user.roles : (user.role ? [user.role] : []);
+    let hasAccess = false;
+
+    for (const r of allowedRoles) {
+      const rootId = await getRoleRootId(accessToken, r);
+      if (!rootId) continue;
+      if (await isInsideRoot(accessToken, folderId, rootId)) {
+        hasAccess = true;
+        break;
+      }
+    }
+
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: `Akses ditolak. Akun Anda hanya boleh mengunggah di: ${allowedRoles.join(', ')}.`
+      });
     }
 
     const origin = req.headers.origin || '';
