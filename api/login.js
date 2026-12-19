@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   try {
     const { password } = req.body || {};
     if (!password || !String(password).trim()) {
-      return res.status(400).json({ error: 'Kode / password wajib diisi.' });
+      return res.status(400).json({ error: 'MASUKKAN KODE AKSES' });
     }
 
     const secret = process.env.AUTH_SECRET;
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
 
     const matched = roles.find((r) => r.pass && r.pass === String(password).trim());
     if (!matched) {
-      return res.status(401).json({ error: 'Kode akses tidak valid.' });
+      return res.status(401).json({ error: 'KODE AKSES SALAH' });
     }
 
     const exp = Date.now() + 12 * 60 * 60 * 1000; // berlaku 12 jam
