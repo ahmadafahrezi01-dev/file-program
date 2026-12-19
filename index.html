@@ -314,7 +314,7 @@
     let selectedItem = null;
     let currentPage = 1;
     let sidebarOpen = window.innerWidth >= 768;
-    let authSession = loadSession(); // { token, role, exp } | null
+    let authSession = loadSession(); // { token, roles, role, exp } | null
 
     function loadSession() {
       try {
@@ -342,10 +342,16 @@
       return path[0]?.name || null;
     }
 
+    function getAllowedRoles() {
+      if (!authSession) return [];
+      if (Array.isArray(authSession.roles)) return authSession.roles;
+      return authSession.role ? [authSession.role] : [];
+    }
+
     function canEditFolder(folderId = currentFolderId) {
       if (!authSession || !folderId) return false;
       const rootName = getCurrentRootName(folderId);
-      return rootName === authSession.role;
+      return getAllowedRoles().includes(rootName);
     }
 
     function renderAuthArea() {
@@ -518,10 +524,11 @@
         localStorage.removeItem(LOGIN_FAIL_KEY);
         localStorage.removeItem(LOGIN_LOCK_KEY);
 
-        authSession = { token: data.token, role: data.role, exp: data.exp };
+        authSession = { token: data.token, roles: data.roles, role: data.role, exp: data.exp };
         localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
         tutupModalLogin();
         renderAuthArea();
+        renderTree();
         renderTable();
         renderDetail(selectedItem);
         showToast(`Berhasil login sebagai ${data.role}.`, 'success');
@@ -538,6 +545,7 @@
       authSession = null;
       localStorage.removeItem(AUTH_KEY);
       renderAuthArea();
+      renderTree();
       renderTable();
       renderDetail(selectedItem);
       showToast('Anda telah logout (mode Hanya Lihat).', 'info');
@@ -656,6 +664,7 @@
 
     function buildTreeHtml(ids, depth = 0, query = '') {
       let html = '';
+      const allowed = getAllowedRoles();
       for (const id of ids) {
         const node = folderMeta[id];
         if (!node) continue;
@@ -668,7 +677,7 @@
         const isActive = currentFolderId === id;
         const isExpanded = expandedIds.has(id);
         const pad = 12 + depth * 14;
-        const isMine = authSession && getCurrentRootName(id) === authSession.role && depth === 0;
+        const isMine = authSession && allowed.includes(getCurrentRootName(id)) && depth === 0;
 
         html += `
           <div class="tree-item flex items-center justify-between pr-2 py-1.5 cursor-pointer select-none ${isActive ? 'active' : 'text-slate-700'}"
