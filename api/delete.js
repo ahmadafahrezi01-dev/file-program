@@ -81,9 +81,22 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Gagal mendapatkan access token', detail: tokenData });
     }
 
-    const allowedRootId = await getRoleRootId(tokenData.access_token, user.role);
-    if (!allowedRootId || id === allowedRootId || !(await isInsideRoot(tokenData.access_token, id, allowedRootId))) {
-      return res.status(403).json({ error: `Akses ditolak. Akun ${user.role} hanya boleh menghapus isi folder ${user.role}.` });
+    const allowedRoles = Array.isArray(user.roles) ? user.roles : (user.role ? [user.role] : []);
+    let hasAccess = false;
+
+    for (const r of allowedRoles) {
+      const rootId = await getRoleRootId(tokenData.access_token, r);
+      if (!rootId || id === rootId) continue;
+      if (await isInsideRoot(tokenData.access_token, id, rootId)) {
+        hasAccess = true;
+        break;
+      }
+    }
+
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: `Akses ditolak. Akun Anda hanya boleh menghapus isi folder: ${allowedRoles.join(', ')}.`
+      });
     }
 
     const driveRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`, {
