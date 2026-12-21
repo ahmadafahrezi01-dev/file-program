@@ -16,14 +16,16 @@ function verifyToken(authHeader) {
 }
 
 async function getAccessToken(refreshToken) {
-  if (!refreshToken) return null;
+  const cleanToken = (refreshToken || '').trim();
+  if (!cleanToken) return null;
+
   const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
-      client_id: process.env.GOOGLE_CLIENT_ID,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET,
-      refresh_token: refreshToken,
+      client_id: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+      client_secret: (process.env.GOOGLE_CLIENT_SECRET || '').trim(),
+      refresh_token: cleanToken,
       grant_type: 'refresh_token',
     }),
   });
@@ -123,9 +125,13 @@ export default async function handler(req, res) {
     }
 
     const allowedRoles = Array.isArray(user.roles) ? user.roles : (user.role ? [user.role] : []);
-    const isAdmin = allowedRoles.some((r) => String(r).toUpperCase() === 'ADMIN');
-    let hasAccess = false;
+    const isAdmin =
+      user.isAdmin === true ||
+      allowedRoles.some((r) => String(r).toUpperCase().includes('ADMIN')) ||
+      String(user.role || '').toUpperCase().includes('ADMIN') ||
+      String(user.username || '').toUpperCase().includes('ADMIN');
 
+    let hasAccess = false;
     for (const r of allowedRoles) {
       const rootId = await getRoleRootId(accessToken, r);
       if (!rootId || id === rootId) continue;
@@ -147,28 +153,48 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, id, method: 'trashed' });
     }
 
+    const debug = {
+      isAdmin,
+      allowedRoles,
+      hasLegacyEnv: Boolean((process.env.GOOGLE_REFRESH_TOKEN_LEGACY || '').trim()),
+      legacyTokenOk: false,
+      legacyStatus: null,
+      legacyError: null,
+      detachStatus: null,
+      detachError: null,
+    };
+
     // 2. Jika gagal karena bukan pemilik file (403) dan user adalah Admin
     if (driveRes.status === 403 && isAdmin) {
       // 2a. Coba pakai token lama (GOOGLE_REFRESH_TOKEN_LEGACY) agar benar-benar masuk Sampah
-      if (process.env.GOOGLE_REFRESH_TOKEN_LEGACY) {
+      if (debug.hasLegacyEnv) {
         const legacyToken = await getAccessToken(process.env.GOOGLE_REFRESH_TOKEN_LEGACY);
+        debug.legacyTokenOk = Boolean(legacyToken);
         if (legacyToken) {
           const legacyRes = await trashFile(legacyToken, id);
+          debug.legacyStatus = legacyRes.status;
           if (legacyRes.ok) {
             return res.status(200).json({ success: true, id, method: 'trashed_legacy' });
           }
+          debug.legacyError = await legacyRes.json().catch(() => ({}));
         }
       }
 
       // 2b. Fallback tanpa token tambahan: lepas file dari folder agar hilang dari KOPI
       const detachRes = await removeFileFromParents(accessToken, id);
+      debug.detachStatus = detachRes.status;
       if (detachRes.ok) {
         return res.status(200).json({ success: true, id, method: 'detached_from_folder' });
       }
+      debug.detachError = await detachRes.json().catch(() => ({}));
     }
 
     const errData = await driveRes.json().catch(() => ({}));
-    return res.status(driveRes.status).json({ error: 'Gagal menghapus di Google Drive', detail: errData });
+    return res.status(driveRes.status).json({
+      error: 'Gagal menghapus di Google Drive',
+      detail: errData,
+      debug,
+    });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
