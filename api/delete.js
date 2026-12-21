@@ -15,6 +15,26 @@ function verifyToken(authHeader) {
   return payload;
 }
 
+async function getAccessToken(refreshToken) {
+  if (!refreshToken) return null;
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: process.env.GOOGLE_CLIENT_ID,
+      client_secret: process.env.GOOGLE_CLIENT_SECRET,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+    }),
+  });
+
+  const tokenData = await tokenRes.json().catch(() => ({}));
+  if (!tokenRes.ok || !tokenData.access_token) {
+    return null;
+  }
+  return tokenData.access_token;
+}
+
 async function getRoleRootId(accessToken, role) {
   const envMap = {
     'Program 1': process.env.FOLDER_ID_PROGRAM_1,
@@ -51,6 +71,38 @@ async function isInsideRoot(accessToken, itemId, rootId) {
   return false;
 }
 
+async function trashFile(accessToken, id) {
+  return fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ trashed: true }),
+  });
+}
+
+async function removeFileFromParents(accessToken, id) {
+  const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?fields=parents`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!metaRes.ok) return metaRes;
+
+  const meta = await metaRes.json().catch(() => ({}));
+  const parents = meta.parents || [];
+  if (parents.length === 0) return metaRes;
+
+  const removeParents = encodeURIComponent(parents.join(','));
+  return fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?removeParents=${removeParents}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({}),
+  });
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST' && req.method !== 'DELETE') {
     return res.status(405).json({ error: 'Method tidak diizinkan' });
@@ -65,29 +117,19 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'ID file/folder wajib diisi' });
     }
 
-    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: process.env.GOOGLE_CLIENT_ID,
-        client_secret: process.env.GOOGLE_CLIENT_SECRET,
-        refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
-        grant_type: 'refresh_token',
-      }),
-    });
-
-    const tokenData = await tokenRes.json();
-    if (!tokenRes.ok || !tokenData.access_token) {
-      return res.status(500).json({ error: 'Gagal mendapatkan access token', detail: tokenData });
+    const accessToken = await getAccessToken(process.env.GOOGLE_REFRESH_TOKEN);
+    if (!accessToken) {
+      return res.status(500).json({ error: 'Gagal mendapatkan access token utama.' });
     }
 
     const allowedRoles = Array.isArray(user.roles) ? user.roles : (user.role ? [user.role] : []);
+    const isAdmin = allowedRoles.some((r) => String(r).toUpperCase() === 'ADMIN');
     let hasAccess = false;
 
     for (const r of allowedRoles) {
-      const rootId = await getRoleRootId(tokenData.access_token, r);
+      const rootId = await getRoleRootId(accessToken, r);
       if (!rootId || id === rootId) continue;
-      if (await isInsideRoot(tokenData.access_token, id, rootId)) {
+      if (await isInsideRoot(accessToken, id, rootId)) {
         hasAccess = true;
         break;
       }
@@ -99,21 +141,34 @@ export default async function handler(req, res) {
       });
     }
 
-    const driveRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${tokenData.access_token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ trashed: true }),
-    });
-
-    if (!driveRes.ok) {
-      const errData = await driveRes.json().catch(() => ({}));
-      return res.status(driveRes.status).json({ error: 'Gagal menghapus di Google Drive', detail: errData });
+    // 1. Coba hapus (pindah ke Sampah) memakai token utama (databasesikeu7@gmail.com)
+    let driveRes = await trashFile(accessToken, id);
+    if (driveRes.ok) {
+      return res.status(200).json({ success: true, id, method: 'trashed' });
     }
 
-    return res.status(200).json({ success: true, id });
+    // 2. Jika gagal karena bukan pemilik file (403) dan user adalah Admin
+    if (driveRes.status === 403 && isAdmin) {
+      // 2a. Coba pakai token lama (GOOGLE_REFRESH_TOKEN_LEGACY) agar benar-benar masuk Sampah
+      if (process.env.GOOGLE_REFRESH_TOKEN_LEGACY) {
+        const legacyToken = await getAccessToken(process.env.GOOGLE_REFRESH_TOKEN_LEGACY);
+        if (legacyToken) {
+          const legacyRes = await trashFile(legacyToken, id);
+          if (legacyRes.ok) {
+            return res.status(200).json({ success: true, id, method: 'trashed_legacy' });
+          }
+        }
+      }
+
+      // 2b. Fallback tanpa token tambahan: lepas file dari folder agar hilang dari KOPI
+      const detachRes = await removeFileFromParents(accessToken, id);
+      if (detachRes.ok) {
+        return res.status(200).json({ success: true, id, method: 'detached_from_folder' });
+      }
+    }
+
+    const errData = await driveRes.json().catch(() => ({}));
+    return res.status(driveRes.status).json({ error: 'Gagal menghapus di Google Drive', detail: errData });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
