@@ -106,13 +106,6 @@ async function ensureRootFolders(accessToken, legacyRootId) {
   result['Admin'] = adminFolder;
   protectedIds.push(adminFolder.id);
 
-  // Pastikan subfolder DIPA dan Tagihan ada di dalam Admin
-  const adminExisting = await listChildren(accessToken, adminFolder.id);
-  for (const subName of ['DIPA', 'Tagihan']) {
-    const subFolder = await findOrCreateFolder(accessToken, adminFolder.id, adminExisting, subName);
-    protectedIds.push(subFolder.id);
-  }
-
   return { roots: result, protectedIds };
 }
 
