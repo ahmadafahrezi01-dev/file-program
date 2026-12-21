@@ -552,7 +552,7 @@
     }
 
     function isRootFolder(id) {
-      return protectedIds.has(id) || rootFolders.some(r => r.id === id);
+      return rootFolders.some(r => r.id === id);
     }
 
     function esc(s) {
@@ -620,7 +620,7 @@
 
         const rootOrder = ['Program 1', 'Program 2', 'Program 3', 'Program 4', 'Admin'];
         rootFolders = rootOrder.map(name => data.roots[name]).filter(Boolean);
-        protectedIds = new Set(data.protectedIds || rootFolders.map(f => f.id));
+        protectedIds = new Set(rootFolders.map(f => f.id));
         rootFolders.forEach(f => {
           folderMeta[f.id] = { id: f.id, name: f.name, parentId: null, childrenLoaded: false, subfolders: [] };
           expandedIds.add(f.id);
@@ -905,7 +905,7 @@
         return showToast('Anda tidak memiliki izin edit di folder ini.', 'error');
       }
       if (isRootFolder(id)) {
-        return showToast('Folder utama Program 1–4, Admin, DIPA & Tagihan tidak boleh dihapus.', 'error');
+        return showToast('Folder utama Program 1–4 dan Admin tidak boleh dihapus.', 'error');
       }
       const item = currentItems.find(x => x.id === id);
       if (!item) return;
