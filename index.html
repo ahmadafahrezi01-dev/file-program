@@ -802,7 +802,34 @@
         icon.classList.remove('fa-spin');
       }
     }
+function getFileIcon(item) {
+      if (item.mimeType === FOLDER_MIME) return 'fa-folder text-amber-500';
+      const name = String(item.name || '').toLowerCase();
+      const mime = String(item.mimeType || '').toLowerCase();
 
+      if (name.endsWith('.pdf') || mime === 'application/pdf') {
+        return 'fa-file-pdf text-red-600';
+      }
+      if (/\.(xlsx?|csv)$/.test(name) || mime.includes('spreadsheet')) {
+        return 'fa-file-excel text-emerald-600';
+      }
+      if (/\.docx?$/.test(name) || mime.includes('document')) {
+        return 'fa-file-word text-blue-600';
+      }
+      if (/\.pptx?$/.test(name) || mime.includes('presentation')) {
+        return 'fa-file-powerpoint text-orange-500';
+      }
+      if (/\.(jpe?g|png|gif|webp|svg)$/.test(name) || mime.startsWith('image/')) {
+        return 'fa-file-image text-purple-600';
+      }
+      if (/\.(zip|rar|7z)$/.test(name)) {
+        return 'fa-file-zipper text-slate-500';
+      }
+      if (name.endsWith('.txt') || mime.startsWith('text/')) {
+        return 'fa-file-lines text-slate-600';
+      }
+      return 'fa-file text-slate-500';
+    }
     function renderTable() {
       const q = (document.getElementById('inputCari').value || '').toLowerCase().trim();
       const tipe = document.getElementById('filterTipe').value;
@@ -841,7 +868,7 @@
               <td class="py-2 px-3 text-center text-slate-500 font-mono-code">${start + i + 1}</td>
               <td class="py-2 px-3">
                 <div class="flex items-center gap-2">
-                  <i class="fa-solid ${isFolder ? 'fa-folder text-amber-500' : 'fa-file-pdf text-red-600'} text-sm shrink-0"></i>
+                  <i class="fa-solid ${getFileIcon(item)} text-sm shrink-0"></i>
                   <span class="${isFolder ? 'font-bold text-[#0a1654]' : 'font-medium text-slate-800'} break-all">${esc(item.name)}</span>
                 </div>
               </td>
