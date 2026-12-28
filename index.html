@@ -296,6 +296,34 @@
     </div>
   </div>
 
+  <!-- MODAL KONFIRMASI HAPUS -->
+  <div id="modalHapus" onclick="if(event.target===this) tutupModalHapus()" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded border border-slate-300 max-w-sm w-full overflow-hidden shadow-xl">
+      <div class="bg-[#0a1654] text-white px-4 py-2.5 flex items-center justify-between">
+        <span class="text-xs font-bold"><i class="fa-solid fa-trash-can text-amber-300 mr-1.5"></i>Konfirmasi Hapus</span>
+        <button type="button" onclick="tutupModalHapus()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+          </div>
+          <div class="space-y-1 min-w-0">
+            <p class="text-slate-700">Yakin ingin menghapus <span id="lblHapusJenis" class="font-semibold">item</span> berikut?</p>
+            <p id="lblHapusNama" class="font-bold text-[#0a1654] break-all"></p>
+            <p class="text-[11px] text-slate-500">Item akan dipindahkan ke Sampah Google Drive.</p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="tutupModalHapus()" class="px-3 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50">Batal</button>
+          <button id="btnConfirmHapus" type="button" onclick="prosesHapusItem()" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded inline-flex items-center gap-1.5 disabled:bg-slate-400 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-trash-can text-[10px]"></i> Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const FOLDER_MIME = 'application/vnd.google-apps.folder';
     const AUTH_KEY = 'kopi_auth_session';
@@ -900,7 +928,9 @@
       `;
     }
 
-    async function hapusItem(id) {
+    let pendingDeleteId = null;
+
+    function hapusItem(id) {
       if (!canEditFolder(currentFolderId)) {
         return showToast('Anda tidak memiliki izin edit di folder ini.', 'error');
       }
@@ -911,9 +941,28 @@
       if (!item) return;
 
       const isFolder = item.mimeType === FOLDER_MIME;
+      pendingDeleteId = id;
+      document.getElementById('lblHapusJenis').textContent = isFolder ? 'folder' : 'file';
+      document.getElementById('lblHapusNama').textContent = `"${item.name}"`;
+      document.getElementById('btnConfirmHapus').disabled = false;
+      document.getElementById('modalHapus').classList.remove('hidden');
+    }
+
+    function tutupModalHapus() {
+      pendingDeleteId = null;
+      document.getElementById('modalHapus').classList.add('hidden');
+    }
+
+    async function prosesHapusItem() {
+      if (!pendingDeleteId) return;
+      const id = pendingDeleteId;
+      const item = currentItems.find(x => x.id === id);
+      if (!item) return tutupModalHapus();
+
+      const isFolder = item.mimeType === FOLDER_MIME;
       const jenis = isFolder ? 'folder' : 'file';
-      const yakin = confirm(`Yakin ingin menghapus ${jenis} "${item.name}"?\n\nItem akan dipindahkan ke Sampah Google Drive.`);
-      if (!yakin) return;
+      const btn = document.getElementById('btnConfirmHapus');
+      btn.disabled = true;
 
       try {
         const res = await fetch('/api/delete', {
@@ -927,10 +976,12 @@
 
         expandedIds.delete(id);
         delete folderMeta[id];
+        tutupModalHapus();
         showToast(`${isFolder ? 'Folder' : 'File'} "${item.name}" berhasil dihapus.`, 'success');
         await muatIsiFolder(currentFolderId);
       } catch (err) {
         showToast(err.message, 'error');
+        btn.disabled = false;
       }
     }
 
