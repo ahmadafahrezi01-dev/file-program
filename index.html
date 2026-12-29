@@ -124,7 +124,7 @@
                   <th class="py-2 px-3 w-24">Tipe</th>
                   <th class="py-2 px-3 w-40">Diubah</th>
                   <th class="py-2 px-3 w-24 text-right">Ukuran</th>
-                  <th class="py-2 px-3 w-28 text-center">Aksi</th>
+                  <th class="py-2 px-3 w-40 text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbodyItems" class="divide-y divide-slate-200">
@@ -822,7 +822,8 @@ function getFileIcon(item) {
                 <div class="inline-flex items-center gap-1">
                   ${isFolder
                     ? `<button onclick="event.stopPropagation(); pilihFolder('${item.id}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[10px] font-bold text-[#0a1654]">Buka</button>`
-                    : `<a href="${esc(item.webViewLink)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded bg-[#0a1654] hover:bg-[#14267a] text-[10px] font-bold text-white">Lihat</a>`
+                    : `<a href="${esc(item.webViewLink)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded bg-[#0a1654] hover:bg-[#14267a] text-[10px] font-bold text-white">Buka</a>
+                       <a href="https://drive.google.com/uc?export=download&id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Download ${esc(item.name)}" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-[10px] font-bold text-white inline-flex items-center gap-1"><i class="fa-solid fa-download text-[9px]"></i> Download</a>`
                   }
                   ${canDelete
                     ? `<button onclick="event.stopPropagation(); hapusItem('${item.id}')" title="Hapus ${isFolder ? 'Folder' : 'File'}" class="px-1.5 py-0.5 rounded bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-[10px] transition"><i class="fa-solid fa-trash-can"></i></button>`
