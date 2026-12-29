@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>KOPI — Si Keu Polres Bondowoso</title>
   <meta name="theme-color" content="#0a1654">
   <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1raeQuqtQRuJG8UZLSGSE-ZrDXjrBc_ur">
@@ -22,7 +22,7 @@
     ::-webkit-scrollbar-track { background: transparent; }
   </style>
 </head>
-<body class="text-slate-800 antialiased h-screen flex flex-col overflow-hidden">
+<body class="text-slate-800 antialiased h-[100dvh] flex flex-col overflow-hidden">
 
   <!-- TOAST -->
   <div id="toastContainer" class="fixed top-14 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
@@ -67,7 +67,7 @@
         <div class="relative">
           <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
           <input id="searchMenu" type="text" oninput="renderTree()" placeholder="Pencarian Menu"
-            class="w-full pl-7 pr-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#0a1654] focus:border-[#0a1654]">
+            class="w-full pl-7 pr-2.5 py-1.5 text-base sm:text-xs bg-slate-50 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-[#0a1654] focus:border-[#0a1654]">
         </div>
       </div>
 
@@ -160,7 +160,7 @@
             <option value="FILE">File</option>
           </select>
           <input id="inputCari" type="text" onkeydown="if(event.key==='Enter'){currentPage=1;renderTable()}" placeholder="Tulis kriteria pencarian..."
-            class="flex-1 min-w-[180px] border border-slate-300 rounded px-2.5 py-1 text-xs outline-none focus:border-[#0a1654]">
+            class="flex-1 min-w-[160px] border border-slate-300 rounded px-2.5 py-1.5 sm:py-1 text-base sm:text-xs outline-none focus:border-[#0a1654]">
           <button onclick="currentPage=1; renderTable()"
             class="px-3.5 py-1 rounded bg-[#1834ad] hover:bg-[#1e40cf] text-white text-xs font-semibold flex items-center gap-1.5">
             <i class="fa-solid fa-search text-[10px]"></i> Cari
@@ -185,7 +185,7 @@
       </div>
 
       <!-- FOOTER TIPIS -->
-      <footer class="bg-white border-t border-slate-300 px-4 py-1.5 text-[10px] text-slate-500 flex items-center justify-between shrink-0">
+      <footer class="bg-white border-t border-slate-300 px-3 sm:px-4 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] text-[10px] text-slate-500 flex items-center justify-between gap-2 shrink-0">
         <span class="font-mono-code">Gemi Artha Prasaja Nagara Jaya</span>
       </footer>
     </main>
@@ -899,7 +899,7 @@ function getFileIcon(item) {
 
       const previewUrl = `https://drive.google.com/file/d/${encodeURIComponent(item.id)}/preview`;
       panel.innerHTML = actionBar + `
-        <div class="w-full h-[460px] bg-slate-100 border border-slate-300 rounded overflow-hidden">
+        <div class="w-full h-[320px] sm:h-[460px] bg-slate-100 border border-slate-300 rounded overflow-hidden">
           <iframe src="${previewUrl}" class="w-full h-full border-0" allow="autoplay" title="Preview ${esc(item.name)}"></iframe>
         </div>
       `;
@@ -1084,6 +1084,9 @@ function getFileIcon(item) {
 
     renderAuthArea();
     muatSemua();
+    if (window.innerWidth < 768) {
+      document.getElementById('iconToggleSidebar').className = 'fa-solid fa-bars';
+    }
   </script>
 </body>
 </html>
