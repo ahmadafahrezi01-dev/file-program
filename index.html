@@ -49,8 +49,6 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <!-- AREA LOGIN / STATUS USER -->
-      <div id="authArea" class="flex items-center gap-1.5"></div>
 
       <a href="https://portal-sikeu.vercel.app"
          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#12247a] hover:bg-[#1b3296] border border-[#2440b8] text-[11px] font-semibold text-white transition">
@@ -97,9 +95,6 @@
           <span class="text-[#0a1654]">Memuat...</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <span id="badgeReadOnly" class="hidden px-2 py-1 rounded bg-slate-100 border border-slate-300 text-slate-500 text-[10px] font-semibold">
-            <i class="fa-solid fa-lock mr-1"></i>Hanya Lihat
-          </span>
           <button id="btnToolbarFolder" onclick="bukaModalFolder()"
             class="hidden px-2.5 py-1 rounded bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-[11px] font-semibold items-center gap-1.5">
             <i class="fa-solid fa-folder-plus text-amber-600"></i> Folder Baru
@@ -195,46 +190,6 @@
         <span class="font-mono-code">Gemi Artha Prasaja Nagara Jaya</span>
       </footer>
     </main>
-  </div>
-
-  <!-- MODAL LOGIN -->
-  <div id="modalLogin" onclick="if(event.target===this) tutupModalLogin()" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded border border-slate-300 max-w-xs w-full overflow-hidden shadow-xl">
-      <div class="bg-[#0a1654] text-white px-4 py-2.5 flex items-center justify-between">
-        <span class="text-xs font-bold"><i class="fa-solid fa-key text-amber-300 mr-1.5"></i>Login Operator</span>
-        <button type="button" onclick="tutupModalLogin()" class="text-blue-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <form onsubmit="prosesLogin(event)" class="p-4 space-y-3 text-xs">
-        <p class="text-[11px] text-slate-500">Masukkan kode akses program Anda untuk mengaktifkan hak edit (buat folder, upload, dan hapus).</p>
-
-        <!-- PERINGATAN ERROR / LOCKOUT -->
-        <div id="loginErrorBox" class="hidden px-2.5 py-2 rounded bg-red-50 border border-red-300 text-red-700 text-[11px] font-bold flex items-center gap-1.5">
-          <i class="fa-solid fa-triangle-exclamation shrink-0"></i>
-          <span id="loginErrorText">KODE AKSES SALAH</span>
-        </div>
-
-        <div>
-          <label for="inputLoginPass" class="block font-bold text-[#0a1654] mb-1 tracking-wide">MASUKKAN KODE AKSES</label>
-          <div class="relative">
-            <input id="inputLoginPass" type="password" required placeholder="MASUKKAN KODE AKSES"
-              class="w-full pl-2.5 pr-9 py-1.5 border border-slate-300 rounded focus:outline-none focus:border-[#0a1654] disabled:bg-slate-100 disabled:text-slate-400">
-            <button type="button" id="btnTogglePass" onclick="toggleLihatKode()" title="Tampilkan/Sembunyikan Kode"
-              class="absolute right-0 top-0 bottom-0 px-2.5 text-slate-400 hover:text-[#0a1654] flex items-center justify-center">
-              <i id="iconTogglePass" class="fa-solid fa-eye text-xs"></i>
-            </button>
-          </div>
-        </div>
-
-        <div id="loginCountdownInfo" class="hidden text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5 text-center font-mono-code">
-          Tunggu <span id="loginTimerSec">60</span> detik untuk mencoba lagi
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-          <button type="button" onclick="tutupModalLogin()" class="px-3 py-1.5 border border-slate-300 rounded text-slate-600 hover:bg-slate-50">Batal</button>
-          <button id="btnSubmitLogin" type="submit" class="px-3.5 py-1.5 bg-[#0a1654] hover:bg-[#14267a] text-white font-semibold rounded disabled:bg-slate-400 disabled:cursor-not-allowed">Masuk</button>
-        </div>
-      </form>
-    </div>
   </div>
 
   <!-- MODAL FOLDER BARU -->
@@ -383,27 +338,6 @@
     }
 
     function renderAuthArea() {
-      const el = document.getElementById('authArea');
-      if (!el) return;
-      if (authSession) {
-        el.innerHTML = `
-          <span class="px-2 py-1 rounded bg-amber-400 text-[#0a1654] text-[10px] font-bold whitespace-nowrap">
-            <i class="fa-solid fa-user-check mr-1"></i>${esc(authSession.role)}
-          </span>
-          <button onclick="logout()" title="Logout"
-            class="px-2 py-1 rounded bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-semibold transition">
-            <i class="fa-solid fa-right-from-bracket"></i>
-          </button>
-        `;
-      } else {
-        el.innerHTML = `
-          <button onclick="bukaModalLogin()"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-[#0a1654] text-[11px] font-bold transition">
-            <i class="fa-solid fa-right-to-bracket text-[10px]"></i>
-            <span>Login</span>
-          </button>
-        `;
-      }
       updateToolbarAccess();
     }
 
