@@ -342,18 +342,23 @@
     }
 
     function updateToolbarAccess() {
-      const editable = canEditFolder(currentFolderId);
-      const bFolder = document.getElementById('btnToolbarFolder');
-      const bUpload = document.getElementById('btnToolbarUpload');
-      const bReadOnly = document.getElementById('badgeReadOnly');
+   const editable = canEditFolder(currentFolderId);
+   const bFolder = document.getElementById('btnToolbarFolder');
+   const bUpload = document.getElementById('btnToolbarUpload');
+   const bReadOnly = document.getElementById('badgeReadOnly');
 
-      bFolder.classList.toggle('hidden', !editable);
-      bFolder.classList.toggle('flex', editable);
-      bUpload.classList.toggle('hidden', !editable);
-      bUpload.classList.toggle('flex', editable);
-      bReadOnly.classList.toggle('hidden', editable);
-    }
-
+   if (bFolder) {
+     bFolder.classList.toggle('hidden', !editable);
+     bFolder.classList.toggle('flex', editable);
+   }
+   if (bUpload) {
+     bUpload.classList.toggle('hidden', !editable);
+     bUpload.classList.toggle('flex', editable);
+   }
+   if (bReadOnly) {
+     bReadOnly.classList.toggle('hidden', editable);
+   }
+ }
     function toggleLihatKode() {
       const input = document.getElementById('inputLoginPass');
       const icon = document.getElementById('iconTogglePass');
